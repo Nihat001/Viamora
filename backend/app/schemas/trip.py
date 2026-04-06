@@ -1,0 +1,87 @@
+from datetime import date, datetime, time
+from decimal import Decimal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class TripBase(BaseModel):
+    title: str = Field(min_length=2, max_length=255)
+    destination_city: str = Field(min_length=2, max_length=255)
+    start_date: date
+    end_date: date
+    total_budget: Decimal | None = Field(default=None, ge=0)
+    notes: str | None = None
+    status: str = Field(default="draft", min_length=2, max_length=50)
+
+    @field_validator("end_date")
+    @classmethod
+    def validate_dates(cls, end_date: date, info):
+        start_date = info.data.get("start_date")
+        if start_date and end_date < start_date:
+            raise ValueError("end_date must be on or after start_date")
+        return end_date
+
+
+class TripCreate(TripBase):
+    pass
+
+
+class TripUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=2, max_length=255)
+    destination_city: str | None = Field(default=None, min_length=2, max_length=255)
+    start_date: date | None = None
+    end_date: date | None = None
+    total_budget: Decimal | None = Field(default=None, ge=0)
+    notes: str | None = None
+    status: str | None = Field(default=None, min_length=2, max_length=50)
+
+    @field_validator("end_date")
+    @classmethod
+    def validate_dates(cls, end_date: date | None, info):
+        start_date = info.data.get("start_date")
+        if start_date and end_date and end_date < start_date:
+            raise ValueError("end_date must be on or after start_date")
+        return end_date
+
+
+class TripDayResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    day_number: int
+    date: date
+    estimated_cost: Decimal | None = None
+    weather_summary: str | None = None
+
+
+class ItineraryItemResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    trip_day_id: UUID | None = None
+    title: str
+    item_type: str | None = None
+    start_time: time | None = None
+    end_time: time | None = None
+    order_index: int
+    estimated_cost: Decimal | None = None
+    notes: str | None = None
+
+
+class TripResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    user_id: UUID
+    title: str
+    destination_city: str
+    start_date: date
+    end_date: date
+    total_budget: Decimal | None = None
+    notes: str | None = None
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    trip_days: list[TripDayResponse] = Field(default_factory=list)
+    itinerary_items: list[ItineraryItemResponse] = Field(default_factory=list)

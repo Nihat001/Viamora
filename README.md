@@ -1,2 +1,155 @@
 # Viamora
-Travel Recommendation App
+
+Phase 3 foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
+
+This repository contains:
+
+- `backend/`: FastAPI, SQLAlchemy, Alembic, PostgreSQL, JWT authentication
+- `frontend/`: React + Vite client with protected routes and trip management UI
+
+## Phase 3 Scope
+
+Implemented in this phase:
+
+- user registration and login
+- JWT-protected backend endpoints
+- protected frontend routes with persisted auth state
+- user profile lookup via `GET /users/me`
+- trip CRUD for authenticated users
+- lightweight `trip_days` and `itinerary_items` tables for future phases
+
+Not implemented yet:
+
+- recommendation engine logic
+- adaptive replanning
+- chatbot logic
+- Google Maps or OpenWeather integrations
+- hotel or accommodation APIs
+
+## Project Structure
+
+```text
+backend/
+  app/
+  alembic/
+frontend/
+  src/
+```
+
+## Backend Setup
+
+1. Create a virtual environment:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+2. Install dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+3. Create a backend environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+4. Update `DATABASE_URL` and `SECRET_KEY` in `backend/.env`.
+
+Use a standard CPython installation for local backend setup. MinGW/MSYS Python builds can fail to install native packages such as `pydantic-core`.
+
+5. Run migrations:
+
+```powershell
+alembic upgrade head
+```
+
+6. Start the API server:
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+The backend will run at `http://localhost:8000`.
+
+## Frontend Setup
+
+1. Open a second terminal and install dependencies:
+
+```powershell
+cd frontend
+npm install
+```
+
+If PowerShell blocks `npm`, use:
+
+```powershell
+npm.cmd install
+```
+
+2. Create a frontend environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Start the frontend:
+
+```powershell
+npm run dev
+```
+
+If PowerShell blocks `npm`, use:
+
+```powershell
+npm.cmd run dev
+```
+
+The frontend will run at `http://localhost:5173`.
+
+## Optional PostgreSQL with Docker
+
+If you do not already have PostgreSQL running locally, you can start one with Docker:
+
+```powershell
+docker compose up -d postgres
+```
+
+Use this backend connection string in `backend/.env`:
+
+```env
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/viamora
+```
+
+To run PostgreSQL and the backend together in containers:
+
+```powershell
+docker compose up -d postgres backend
+```
+
+The backend container automatically runs `alembic upgrade head` before starting Uvicorn.
+
+## API Endpoints
+
+- `GET /health`
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /users/me`
+- `POST /trips`
+- `GET /trips`
+- `GET /trips/{trip_id}`
+- `PUT /trips/{trip_id}`
+- `DELETE /trips/{trip_id}`
+
+## End-to-End Flow
+
+1. Register a user.
+2. Log in to receive a JWT.
+3. The frontend stores the token and loads `GET /users/me`.
+4. Create a trip from the protected create-trip page.
+5. View trips on the dashboard.
+6. Open a trip detail page and update or delete it.
