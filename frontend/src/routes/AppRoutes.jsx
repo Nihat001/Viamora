@@ -6,6 +6,7 @@ import CreateTrip from "../pages/CreateTrip";
 import Dashboard from "../pages/Dashboard";
 import Home from "../pages/Home";
 import Login from "../pages/Login";
+import Preferences from "../pages/Preferences";
 import Register from "../pages/Register";
 import TripDetails from "../pages/TripDetails";
 
@@ -20,6 +21,7 @@ function AppRoutes() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/preferences" element={<Preferences />} />
             <Route path="/trips/new" element={<CreateTrip />} />
             <Route path="/trips/:tripId" element={<TripDetails />} />
           </Route>

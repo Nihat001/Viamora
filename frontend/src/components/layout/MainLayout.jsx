@@ -17,6 +17,7 @@ function MainLayout({ children }) {
           {isAuthenticated ? (
             <>
               <NavLink to="/dashboard">Dashboard</NavLink>
+              <NavLink to="/preferences">Preferences</NavLink>
               <NavLink to="/trips/new">Create Trip</NavLink>
               <button type="button" className="ghost-button" onClick={logout}>
                 Logout

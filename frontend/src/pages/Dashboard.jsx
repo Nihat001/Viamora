@@ -2,8 +2,11 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 import { fetchTrips } from "../api/tripApi";
-import Button from "../components/common/Button";
 import PageState from "../components/common/PageState";
+
+function formatCurrency(value) {
+  return value !== null && value !== undefined && value !== "" ? `$${value}` : "Not set";
+}
 
 function Dashboard() {
   const [trips, setTrips] = useState([]);
@@ -40,9 +43,14 @@ function Dashboard() {
           <span className="eyebrow">Dashboard</span>
           <h1>Your trips</h1>
         </div>
-        <Link to="/trips/new" className="button">
-          Create trip
-        </Link>
+        <div className="action-row dashboard-actions">
+          <Link to="/preferences" className="button button-secondary">
+            Preferences
+          </Link>
+          <Link to="/trips/new" className="button">
+            Create trip
+          </Link>
+        </div>
       </div>
 
       {trips.length === 0 ? (
@@ -63,7 +71,7 @@ function Dashboard() {
                 {trip.start_date} to {trip.end_date}
               </p>
               <p className="muted-text">
-                Budget: {trip.total_budget ? `$${trip.total_budget}` : "Not set"}
+                Budget: {formatCurrency(trip.total_budget)}
               </p>
               <Link to={`/trips/${trip.id}`} className="button button-secondary">
                 View details

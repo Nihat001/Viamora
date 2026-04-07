@@ -17,6 +17,8 @@ Implemented in this phase:
 - user profile lookup via `GET /users/me`
 - trip CRUD for authenticated users
 - lightweight `trip_days` and `itinerary_items` tables for future phases
+- user preference retrieval and update
+- day-by-day trip planning with itinerary item CRUD
 
 Not implemented yet:
 
@@ -139,17 +141,26 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `POST /auth/register`
 - `POST /auth/login`
 - `GET /users/me`
+- `GET /preferences/me`
+- `PUT /preferences/me`
 - `POST /trips`
 - `GET /trips`
 - `GET /trips/{trip_id}`
+- `GET /trips/{trip_id}/days`
+- `POST /trips/{trip_id}/days/{trip_day_id}/items`
+- `GET /trips/{trip_id}/days/{trip_day_id}/items`
 - `PUT /trips/{trip_id}`
 - `DELETE /trips/{trip_id}`
+- `GET /itinerary-items/{item_id}`
+- `PUT /itinerary-items/{item_id}`
+- `DELETE /itinerary-items/{item_id}`
 
 ## End-to-End Flow
 
 1. Register a user.
 2. Log in to receive a JWT.
 3. The frontend stores the token and loads `GET /users/me`.
-4. Create a trip from the protected create-trip page.
-5. View trips on the dashboard.
-6. Open a trip detail page and update or delete it.
+4. Update your profile-level travel preferences.
+5. Create a trip from the protected create-trip page.
+6. View trips on the dashboard.
+7. Open a trip detail page and manage itinerary items day by day.

@@ -1,7 +1,8 @@
-from datetime import date, datetime, time
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
+from app.schemas.itinerary import ItineraryItemResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -49,24 +50,12 @@ class TripDayResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    trip_id: UUID
     day_number: int
     date: date
     estimated_cost: Decimal | None = None
     weather_summary: str | None = None
-
-
-class ItineraryItemResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    trip_day_id: UUID | None = None
-    title: str
-    item_type: str | None = None
-    start_time: time | None = None
-    end_time: time | None = None
-    order_index: int
-    estimated_cost: Decimal | None = None
-    notes: str | None = None
+    itinerary_items: list[ItineraryItemResponse] = Field(default_factory=list)
 
 
 class TripResponse(BaseModel):
@@ -84,4 +73,19 @@ class TripResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     trip_days: list[TripDayResponse] = Field(default_factory=list)
-    itinerary_items: list[ItineraryItemResponse] = Field(default_factory=list)
+
+
+class TripSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    user_id: UUID
+    title: str
+    destination_city: str
+    start_date: date
+    end_date: date
+    total_budget: Decimal | None = None
+    notes: str | None = None
+    status: str
+    created_at: datetime
+    updated_at: datetime
