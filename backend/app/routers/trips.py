@@ -6,11 +6,20 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
-from app.schemas.trip import TripCreate, TripResponse, TripUpdate
+from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse
+from app.schemas.trip import (
+    TripCreate,
+    TripDayResponse,
+    TripResponse,
+    TripSummaryResponse,
+    TripUpdate,
+)
+from app.services.itinerary_service import create_day_item, list_day_items
 from app.services.trip_service import (
     create_trip,
     delete_trip,
     get_trip,
+    list_trip_days,
     list_trips,
     update_trip,
 )
@@ -27,11 +36,11 @@ def create_trip_endpoint(
     return create_trip(db, current_user, payload)
 
 
-@router.get("", response_model=list[TripResponse])
+@router.get("", response_model=list[TripSummaryResponse])
 def list_trips_endpoint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> list[TripResponse]:
+) -> list[TripSummaryResponse]:
     return list_trips(db, current_user)
 
 
@@ -42,6 +51,43 @@ def get_trip_endpoint(
     current_user: User = Depends(get_current_user),
 ) -> TripResponse:
     return get_trip(db, current_user, trip_id)
+
+
+@router.get("/{trip_id}/days", response_model=list[TripDayResponse])
+def list_trip_days_endpoint(
+    trip_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[TripDayResponse]:
+    return list_trip_days(db, current_user, trip_id)
+
+
+@router.post(
+    "/{trip_id}/days/{trip_day_id}/items",
+    response_model=ItineraryItemResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_day_item_endpoint(
+    trip_id: UUID,
+    trip_day_id: UUID,
+    payload: ItineraryItemCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ItineraryItemResponse:
+    return create_day_item(db, current_user, trip_id, trip_day_id, payload)
+
+
+@router.get(
+    "/{trip_id}/days/{trip_day_id}/items",
+    response_model=list[ItineraryItemResponse],
+)
+def list_day_items_endpoint(
+    trip_id: UUID,
+    trip_day_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[ItineraryItemResponse]:
+    return list_day_items(db, current_user, trip_id, trip_day_id)
 
 
 @router.put("/{trip_id}", response_model=TripResponse)

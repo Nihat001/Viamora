@@ -41,8 +41,7 @@ def _get_trip_for_user(db: Session, user: User, trip_id: UUID) -> Trip:
     trip = (
         db.query(Trip)
         .options(
-            selectinload(Trip.trip_days),
-            selectinload(Trip.itinerary_items),
+            selectinload(Trip.trip_days).selectinload(TripDay.itinerary_items),
         )
         .filter(Trip.id == trip_id, Trip.user_id == user.id)
         .first()
@@ -78,10 +77,6 @@ def create_trip(db: Session, user: User, payload: TripCreate) -> Trip:
 def list_trips(db: Session, user: User) -> list[Trip]:
     return (
         db.query(Trip)
-        .options(
-            selectinload(Trip.trip_days),
-            selectinload(Trip.itinerary_items),
-        )
         .filter(Trip.user_id == user.id)
         .order_by(Trip.start_date.asc(), Trip.created_at.desc())
         .all()
@@ -90,6 +85,11 @@ def list_trips(db: Session, user: User) -> list[Trip]:
 
 def get_trip(db: Session, user: User, trip_id: UUID) -> Trip:
     return _get_trip_for_user(db, user, trip_id)
+
+
+def list_trip_days(db: Session, user: User, trip_id: UUID) -> list[TripDay]:
+    trip = _get_trip_for_user(db, user, trip_id)
+    return trip.trip_days
 
 
 def update_trip(db: Session, user: User, trip_id: UUID, payload: TripUpdate) -> Trip:

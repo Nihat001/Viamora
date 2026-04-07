@@ -56,11 +56,14 @@ class ItineraryItem(Base):
         nullable=False,
         index=True,
     )
-    trip_day_id: Mapped[uuid.UUID | None] = mapped_column(
+    trip_day_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("trip_days.id", ondelete="SET NULL"),
+        ForeignKey("trip_days.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
+    place_name: Mapped[str] = mapped_column(String(255), nullable=False)
     item_type: Mapped[str | None] = mapped_column(String(100))
     start_time: Mapped[time | None] = mapped_column(Time)
     end_time: Mapped[time | None] = mapped_column(Time)
@@ -70,6 +73,12 @@ class ItineraryItem(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
         nullable=False,
     )
 

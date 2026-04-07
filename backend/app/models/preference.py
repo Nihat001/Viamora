@@ -27,9 +27,10 @@ class UserPreference(Base):
     budget_max: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     interests: Mapped[str | None] = mapped_column(Text)
     travel_style: Mapped[str | None] = mapped_column(String(100))
-    preferred_place_type: Mapped[str | None] = mapped_column(String(100))
+    pace: Mapped[str | None] = mapped_column(String(100))
     transport_preference: Mapped[str | None] = mapped_column(String(100))
     food_preference: Mapped[str | None] = mapped_column(String(100))
+    indoor_outdoor_preference: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

@@ -111,6 +111,10 @@ select {
   margin-top: 1.5rem;
 }
 
+.compact-row {
+  margin-top: 0;
+}
+
 .card,
 .form-card {
   background: var(--surface);
@@ -222,6 +226,10 @@ select {
   gap: 1rem;
 }
 
+.dashboard-actions {
+  margin-top: 0;
+}
+
 .status-chip {
   display: inline-flex;
   padding: 0.35rem 0.7rem;
@@ -244,16 +252,85 @@ select {
   color: var(--danger);
 }
 
+.success-text {
+  color: #1e7b47;
+}
+
 .auth-helper {
   text-align: center;
   color: var(--text-muted);
+}
+
+.subtle-form {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 18px;
+  padding: 1rem;
+}
+
+.day-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.day-card-header,
+.item-header,
+.item-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.day-card-header {
+  align-items: center;
+}
+
+.day-card h3,
+.itinerary-item-card h4 {
+  margin: 0;
+}
+
+.day-items {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.itinerary-item-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.item-meta {
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.item-meta p,
+.day-card-header p,
+.item-header p {
+  margin: 0.2rem 0 0;
+}
+
+.item-chip {
+  align-self: flex-start;
+}
+
+.triplet-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.text-capitalize {
+  text-transform: capitalize;
 }
 
 @media (max-width: 800px) {
   .hero,
   .section-heading,
   .field-grid,
-  .details-grid {
+  .details-grid,
+  .triplet-grid {
     grid-template-columns: 1fr;
   }
 
@@ -261,5 +338,12 @@ select {
     padding: 1rem;
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .day-card-header,
+  .item-header,
+  .item-meta {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

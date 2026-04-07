@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, health, trips, users
+from app.routers import auth, health, itinerary_items, preferences, trips, users
 
 
 @asynccontextmanager
@@ -30,4 +30,6 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(users.router, prefix="/users", tags=["users"])
+app.include_router(preferences.router, prefix="/preferences", tags=["preferences"])
 app.include_router(trips.router, prefix="/trips", tags=["trips"])
+app.include_router(itinerary_items.router, prefix="/itinerary-items", tags=["itinerary-items"])
