@@ -46,6 +46,14 @@ class TripUpdate(BaseModel):
         return end_date
 
 
+class RouteSegmentResponse(BaseModel):
+    from_item_id: UUID
+    to_item_id: UUID
+    distance_meters: int | None = None
+    duration_seconds: int | None = None
+    travel_mode: str
+
+
 class TripDayResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -55,6 +63,9 @@ class TripDayResponse(BaseModel):
     date: date
     estimated_cost: Decimal | None = None
     weather_summary: str | None = None
+    estimated_total_cost: Decimal | None = None
+    scheduled_duration_seconds: int = 0
+    route_segments: list["RouteSegmentResponse"] = Field(default_factory=list)
     itinerary_items: list[ItineraryItemResponse] = Field(default_factory=list)
 
 
@@ -70,6 +81,8 @@ class TripResponse(BaseModel):
     total_budget: Decimal | None = None
     notes: str | None = None
     status: str
+    estimated_total_cost: Decimal | None = None
+    total_scheduled_duration_seconds: int = 0
     created_at: datetime
     updated_at: datetime
     trip_days: list[TripDayResponse] = Field(default_factory=list)

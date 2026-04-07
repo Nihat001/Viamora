@@ -9,7 +9,7 @@ import {
   updateItineraryItem,
 } from "../api/itineraryApi";
 import { fetchTripAttractions } from "../api/placesApi";
-import { deleteTrip, fetchTrip, updateTrip } from "../api/tripApi";
+import { deleteTrip, fetchTrip, reorderTripDayItems, updateTrip } from "../api/tripApi";
 import Button from "../components/common/Button";
 import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
@@ -18,6 +18,41 @@ import TripForm from "../components/forms/TripForm";
 
 function formatCurrency(value) {
   return value !== null && value !== undefined && value !== "" ? `$${value}` : "Not set";
+}
+
+function formatDuration(seconds) {
+  if (seconds === null || seconds === undefined) {
+    return "Duration unavailable";
+  }
+
+  if (!seconds) {
+    return "0m";
+  }
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+
+  if (hours && minutes) {
+    return `${hours}h ${minutes}m`;
+  }
+
+  if (hours) {
+    return `${hours}h`;
+  }
+
+  return `${minutes}m`;
+}
+
+function formatDistance(distanceMeters) {
+  if (distanceMeters === null || distanceMeters === undefined) {
+    return "Distance unavailable";
+  }
+
+  if (distanceMeters >= 1000) {
+    return `${(distanceMeters / 1000).toFixed(1)} km`;
+  }
+
+  return `${distanceMeters} m`;
 }
 
 function formatTimeRange(item) {
@@ -56,6 +91,7 @@ function TripDetails() {
   const [activeAddDayId, setActiveAddDayId] = useState(null);
   const [editingItemId, setEditingItemId] = useState(null);
   const [suggestedPlaceForNewItem, setSuggestedPlaceForNewItem] = useState(null);
+  const [reorderingDayId, setReorderingDayId] = useState(null);
   const { tripId } = useParams();
   const navigate = useNavigate();
 
@@ -163,6 +199,35 @@ function TripDetails() {
     }
   }
 
+  async function handleMoveItem(day, itemId, direction) {
+    const currentIndex = day.itinerary_items.findIndex((item) => item.id === itemId);
+    const targetIndex = currentIndex + direction;
+
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= day.itinerary_items.length) {
+      return;
+    }
+
+    const reorderedIds = day.itinerary_items.map((item) => item.id);
+    [reorderedIds[currentIndex], reorderedIds[targetIndex]] = [
+      reorderedIds[targetIndex],
+      reorderedIds[currentIndex],
+    ];
+
+    setError("");
+    setSuccessMessage("");
+    setReorderingDayId(day.id);
+
+    try {
+      await reorderTripDayItems(tripId, day.id, reorderedIds);
+      await loadTrip();
+      setSuccessMessage("Itinerary order updated.");
+    } catch (requestError) {
+      setError(requestError.response?.data?.detail ?? "Failed to reorder itinerary items.");
+    } finally {
+      setReorderingDayId(null);
+    }
+  }
+
   function handleUseAttraction(place) {
     setSuggestedPlaceForNewItem(place);
     setEditingItemId(null);
@@ -234,6 +299,24 @@ function TripDetails() {
         </article>
       )}
 
+      <section className="planner-summary-grid">
+        <article className="card summary-tile">
+          <span className="eyebrow">Planned Cost</span>
+          <h3>{formatCurrency(trip.estimated_total_cost)}</h3>
+          <p className="muted-text">Estimated total based on itinerary items</p>
+        </article>
+        <article className="card summary-tile">
+          <span className="eyebrow">Scheduled Time</span>
+          <h3>{formatDuration(trip.total_scheduled_duration_seconds)}</h3>
+          <p className="muted-text">Total activity time with explicit start and end times</p>
+        </article>
+        <article className="card summary-tile">
+          <span className="eyebrow">Budget</span>
+          <h3>{formatCurrency(trip.total_budget)}</h3>
+          <p className="muted-text">Budget target set for the trip</p>
+        </article>
+      </section>
+
       <PlaceSearchPanel
         title={`Attractions near ${trip.destination_city}`}
         helperText="Browse real attractions and send one directly into the itinerary form."
@@ -263,14 +346,20 @@ function TripDetails() {
                 </h3>
                 <p className="muted-text">{day.date}</p>
               </div>
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  setActiveAddDayId((current) => (current === day.id ? null : day.id))
-                }
-              >
-                {activeAddDayId === day.id ? "Cancel" : "Add item"}
-              </Button>
+              <div className="action-row compact-row">
+                <div className="day-metrics">
+                  <span>Planned cost: {formatCurrency(day.estimated_total_cost)}</span>
+                  <span>Scheduled: {formatDuration(day.scheduled_duration_seconds)}</span>
+                </div>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setActiveAddDayId((current) => (current === day.id ? null : day.id))
+                  }
+                >
+                  {activeAddDayId === day.id ? "Cancel" : "Add item"}
+                </Button>
+              </div>
             </div>
 
             {activeAddDayId === day.id ? (
@@ -296,66 +385,107 @@ function TripDetails() {
               </p>
             ) : (
               <div className="day-items">
-                {day.itinerary_items.map((item) => (
-                  <div className="itinerary-item-card" key={item.id}>
-                    {editingItemId === item.id ? (
-                      <ItineraryItemForm
-                        initialValues={item}
-                        onSubmit={(payload) => handleUpdateItem(item.id, payload)}
-                        onCancel={() => setEditingItemId(null)}
-                        isSubmitting={isItemSubmitting}
-                        submitLabel="Save item"
-                      />
-                    ) : (
-                      <>
-                        <div className="item-header">
-                          <div>
-                            <h4>{item.title}</h4>
-                            <p className="muted-text">{item.place_name}</p>
-                          </div>
-                          <span className="status-chip item-chip">
-                            {item.item_type || "planned item"}
-                          </span>
-                        </div>
-                        <div className="item-meta">
-                          <p>{formatTimeRange(item)}</p>
-                          <p>{formatCurrency(item.estimated_cost)}</p>
-                        </div>
-                        {item.external_place_id ? (
-                          <div className="attached-place-box">
-                            <p className="muted-text">
-                              {item.formatted_address || "Address unavailable"}
-                            </p>
-                            <div className="item-meta">
-                              <p>{item.primary_type || item.place_types?.[0] || "Real place"}</p>
-                              <p>{item.place_rating ? `Rating ${item.place_rating}` : "No rating"}</p>
+                {day.itinerary_items.map((item, index) => {
+                  const routeSegment = day.route_segments.find(
+                    (segment) => segment.from_item_id === item.id,
+                  );
+
+                  return (
+                    <div className="planner-sequence-block" key={item.id}>
+                      <div className="itinerary-item-card">
+                        {editingItemId === item.id ? (
+                          <ItineraryItemForm
+                            initialValues={item}
+                            onSubmit={(payload) => handleUpdateItem(item.id, payload)}
+                            onCancel={() => setEditingItemId(null)}
+                            isSubmitting={isItemSubmitting}
+                            submitLabel="Save item"
+                          />
+                        ) : (
+                          <>
+                            <div className="item-header">
+                              <div>
+                                <h4>
+                                  {index + 1}. {item.title}
+                                </h4>
+                                <p className="muted-text">{item.place_name}</p>
+                              </div>
+                              <span className="status-chip item-chip">
+                                {item.item_type || "planned item"}
+                              </span>
                             </div>
-                            {item.google_maps_uri ? (
-                              <a href={item.google_maps_uri} target="_blank" rel="noreferrer">
-                                Open in Google Maps
-                              </a>
+                            <div className="item-meta">
+                              <p>{formatTimeRange(item)}</p>
+                              <p>{formatCurrency(item.estimated_cost)}</p>
+                            </div>
+                            {item.external_place_id ? (
+                              <div className="attached-place-box">
+                                <div>
+                                  <p className="muted-text">
+                                    {item.formatted_address || "Address unavailable"}
+                                  </p>
+                                  <div className="item-meta">
+                                    <p>{item.primary_type || item.place_types?.[0] || "Real place"}</p>
+                                    <p>{item.place_rating ? `Rating ${item.place_rating}` : "No rating"}</p>
+                                  </div>
+                                </div>
+                                {item.google_maps_uri ? (
+                                  <a href={item.google_maps_uri} target="_blank" rel="noreferrer">
+                                    Open in Google Maps
+                                  </a>
+                                ) : null}
+                              </div>
                             ) : null}
+                            {item.notes ? <p>{item.notes}</p> : null}
+                            <div className="action-row compact-row">
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={() => handleMoveItem(day, item.id, -1)}
+                                disabled={index === 0 || reorderingDayId === day.id}
+                              >
+                                Move up
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={() => handleMoveItem(day, item.id, 1)}
+                                disabled={
+                                  index === day.itinerary_items.length - 1 || reorderingDayId === day.id
+                                }
+                              >
+                                Move down
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                onClick={() => setEditingItemId(item.id)}
+                              >
+                                Edit item
+                              </Button>
+                              <Button
+                                className="danger-button"
+                                onClick={() => handleDeleteItem(item.id)}
+                              >
+                                Delete item
+                              </Button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {routeSegment ? (
+                        <div className="route-context-card">
+                          <span className="eyebrow">Travel To Next Stop</span>
+                          <div className="item-meta">
+                            <p>{formatDuration(routeSegment.duration_seconds)}</p>
+                            <p>{formatDistance(routeSegment.distance_meters)}</p>
+                            <p className="text-capitalize">{routeSegment.travel_mode}</p>
                           </div>
-                        ) : null}
-                        {item.notes ? <p>{item.notes}</p> : null}
-                        <div className="action-row compact-row">
-                          <Button
-                            variant="secondary"
-                            onClick={() => setEditingItemId(item.id)}
-                          >
-                            Edit item
-                          </Button>
-                          <Button
-                            className="danger-button"
-                            onClick={() => handleDeleteItem(item.id)}
-                          >
-                            Delete item
-                          </Button>
                         </div>
-                      </>
-                    )}
-                  </div>
-                ))}
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </article>
