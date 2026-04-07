@@ -13,6 +13,7 @@ import { deleteTrip, fetchTrip, reorderTripDayItems, updateTrip } from "../api/t
 import Button from "../components/common/Button";
 import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
+import RecommendationPanel from "../components/common/RecommendationPanel";
 import ItineraryItemForm from "../components/forms/ItineraryItemForm";
 import TripForm from "../components/forms/TripForm";
 
@@ -252,11 +253,28 @@ function TripPlanner() {
     }
   }
 
-  function handleUseAttraction(place) {
+  function queueSuggestedPlace(place, preferredDayNumber = null) {
     setSuggestedPlaceForNewItem(place);
     setEditingItemId(null);
-    setActiveAddDayId((current) => current || trip.trip_days[0]?.id || null);
+    setActiveAddDayId((current) => {
+      if (preferredDayNumber) {
+        const preferredDay = trip.trip_days.find((day) => day.day_number === preferredDayNumber);
+        if (preferredDay) {
+          return preferredDay.id;
+        }
+      }
+      return current || trip.trip_days[0]?.id || null;
+    });
+  }
+
+  function handleUseAttraction(place) {
+    queueSuggestedPlace(place);
     setSuccessMessage("Attraction selected. Add the rest of the itinerary item details below.");
+  }
+
+  function handleUseRecommendation(recommendation, preferredDayNumber) {
+    queueSuggestedPlace(recommendation, preferredDayNumber);
+    setSuccessMessage("Recommendation selected. Add the remaining itinerary details below.");
   }
 
   if (isLoading) {
@@ -351,6 +369,12 @@ function TripPlanner() {
         allowEmptyQuery
         autoSearch
         emptyMessage="No attractions were found for this destination."
+      />
+
+      <RecommendationPanel
+        tripId={tripId}
+        tripDays={trip.trip_days}
+        onSelectRecommendation={handleUseRecommendation}
       />
 
       <section className="stack">

@@ -8,6 +8,7 @@ from app.core.security import get_current_user
 from app.models.user import User
 from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse, ItineraryReorderRequest
 from app.schemas.place import PlaceSearchResult
+from app.schemas.recommendation import RecommendationListResponse
 from app.schemas.trip import (
     TripCreate,
     TripDayResponse,
@@ -18,6 +19,7 @@ from app.schemas.trip import (
 from app.schemas.weather import TripWeatherResponse
 from app.services.itinerary_service import create_day_item, list_day_items
 from app.services.place_service import search_trip_attractions
+from app.services.recommendation_service import get_trip_recommendations
 from app.services.trip_service import (
     create_trip,
     delete_trip,
@@ -66,6 +68,25 @@ def get_trip_weather_endpoint(
     current_user: User = Depends(get_current_user),
 ) -> TripWeatherResponse:
     return get_trip_weather(db, current_user, trip_id)
+
+
+@router.get("/{trip_id}/recommendations", response_model=RecommendationListResponse)
+def get_trip_recommendations_endpoint(
+    trip_id: UUID,
+    category: str | None = None,
+    day: int | None = Query(default=None, ge=1),
+    limit: int = Query(default=8, ge=1, le=15),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> RecommendationListResponse:
+    return get_trip_recommendations(
+        db,
+        current_user,
+        trip_id,
+        category=category,
+        day=day,
+        limit=limit,
+    )
 
 
 @router.get("/{trip_id}/days", response_model=list[TripDayResponse])

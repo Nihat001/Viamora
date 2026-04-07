@@ -315,6 +315,53 @@ select {
   padding: 1rem;
 }
 
+.recommendation-panel,
+.recommendation-list,
+.recommendation-notes {
+  display: grid;
+  gap: 1rem;
+}
+
+.recommendation-filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.recommendation-actions {
+  display: flex;
+  align-items: end;
+}
+
+.recommendation-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.recommendation-header,
+.recommendation-meta,
+.recommendation-breakdown {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.recommendation-header h3 {
+  margin: 0;
+}
+
+.recommendation-meta,
+.recommendation-breakdown {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
 .place-result-header {
   display: flex;
   justify-content: space-between;
@@ -511,6 +558,7 @@ select {
   .details-grid,
   .triplet-grid,
   .place-search-form,
+  .recommendation-filter-grid,
   .planner-summary-grid {
     grid-template-columns: 1fr;
   }
@@ -527,6 +575,9 @@ select {
   .weather-summary-main,
   .weather-summary-meta,
   .item-weather-header,
+  .recommendation-header,
+  .recommendation-meta,
+  .recommendation-breakdown,
   .place-result-header,
   .selected-place-banner,
   .attached-place-box {
