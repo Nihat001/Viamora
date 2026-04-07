@@ -1,13 +1,13 @@
 # Viamora
 
-Phase 3 foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
+Phase 7 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
 
 This repository contains:
 
 - `backend/`: FastAPI, SQLAlchemy, Alembic, PostgreSQL, JWT authentication
 - `frontend/`: React + Vite client with protected routes and trip management UI
 
-## Phase 3 Scope
+## Current Scope
 
 Implemented in this phase:
 
@@ -20,13 +20,14 @@ Implemented in this phase:
 - user preference retrieval and update
 - day-by-day trip planning with itinerary item CRUD
 - Google Places-powered destination/place search and itinerary place attachment
+- route and travel-time context between consecutive place-backed itinerary items
+- OpenWeather-powered trip weather summaries and weather-aware itinerary warnings
 
 Not implemented yet:
 
 - recommendation engine logic
 - adaptive replanning
 - chatbot logic
-- Google Maps or OpenWeather integrations
 - hotel or accommodation APIs
 
 ## Project Structure
@@ -62,13 +63,14 @@ Copy-Item .env.example .env
 ```
 
 4. Update `DATABASE_URL` and `SECRET_KEY` in `backend/.env`.
-5. Add your Google Maps Platform key:
+5. Add your external provider keys:
 
 ```env
 GOOGLE_MAPS_API_KEY=your-google-maps-api-key
+OPENWEATHER_API_KEY=your-openweather-api-key
 ```
 
-Enable both Places API and Routes API for that key if you want Phase 5 and Phase 6 external integrations to work fully.
+Enable Places API and Routes API for the Google key if you want Phase 5 and Phase 6 external integrations to work fully. Add an OpenWeather key if you want Phase 7 forecast integration and weather-aware planner labels to work.
 
 Use a standard CPython installation for local backend setup. MinGW/MSYS Python builds can fail to install native packages such as `pydantic-core`.
 
@@ -156,6 +158,7 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `POST /trips`
 - `GET /trips`
 - `GET /trips/{trip_id}`
+- `GET /trips/{trip_id}/weather`
 - `GET /trips/{trip_id}/days`
 - `GET /trips/{trip_id}/attractions`
 - `PUT /trips/{trip_id}/days/{trip_day_id}/reorder`
@@ -179,3 +182,4 @@ The backend container automatically runs `alembic upgrade head` before starting 
 6. View trips on the dashboard.
 7. Open a trip detail page and manage itinerary items day by day.
 8. Search real attractions and places, then attach a selected place to an itinerary item.
+9. Review trip-day weather summaries and itinerary weather warnings while refining the plan.

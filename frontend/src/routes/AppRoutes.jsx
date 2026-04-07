@@ -8,7 +8,7 @@ import Home from "../pages/Home";
 import Login from "../pages/Login";
 import Preferences from "../pages/Preferences";
 import Register from "../pages/Register";
-import TripDetails from "../pages/TripDetails";
+import TripPlanner from "../pages/TripPlanner";
 
 function AppRoutes() {
   return (
@@ -23,7 +23,7 @@ function AppRoutes() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/preferences" element={<Preferences />} />
             <Route path="/trips/new" element={<CreateTrip />} />
-            <Route path="/trips/:tripId" element={<TripDetails />} />
+            <Route path="/trips/:tripId" element={<TripPlanner />} />
           </Route>
         </Routes>
       </MainLayout>

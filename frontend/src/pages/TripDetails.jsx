@@ -20,6 +20,10 @@ function formatCurrency(value) {
   return value !== null && value !== undefined && value !== "" ? `$${value}` : "Not set";
 }
 
+function formatTemperature(value) {
+  return value !== null && value !== undefined ? `${value}°C` : "Temperature unavailable";
+}
+
 function formatDuration(seconds) {
   if (seconds === null || seconds === undefined) {
     return "Duration unavailable";
@@ -69,6 +73,26 @@ function formatTimeRange(item) {
   }
 
   return "Time not set";
+}
+
+function formatSuitabilityLabel(label, { unavailableLabel = "Unavailable" } = {}) {
+  if (!label) {
+    return unavailableLabel;
+  }
+
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function formatPrecipitationProbability(value) {
+  if (value === null || value === undefined) {
+    return "Precipitation unavailable";
+  }
+
+  return `${Math.round(Number(value) * 100)}% rain chance`;
+}
+
+function buildWeatherChipClass(label) {
+  return `weather-chip weather-chip-${label || "neutral"}`;
 }
 
 function buildItemPayload(payload) {
@@ -337,6 +361,10 @@ function TripDetails() {
           </div>
         </div>
 
+        {trip.weather_coverage_note ? (
+          <p className="muted-text planner-note">{trip.weather_coverage_note}</p>
+        ) : null}
+
         {trip.trip_days.map((day) => (
           <article className="card day-card" key={day.id}>
             <div className="day-card-header">
@@ -361,6 +389,43 @@ function TripDetails() {
                 </Button>
               </div>
             </div>
+
+            {day.weather ? (
+              <div className={`weather-summary-card weather-surface-${day.weather.suitability_label || "neutral"}`}>
+                <div className="weather-summary-main">
+                  <div>
+                    <span className="eyebrow">Weather outlook</span>
+                    <h4>
+                      {day.weather.forecast_available
+                        ? day.weather.weather_summary || "Forecast available"
+                        : "Forecast unavailable"}
+                    </h4>
+                  </div>
+                  <span
+                    className={buildWeatherChipClass(
+                      day.weather.forecast_available ? day.weather.suitability_label : "neutral",
+                    )}
+                  >
+                    {day.weather.forecast_available
+                      ? formatSuitabilityLabel(day.weather.suitability_label)
+                      : "Unavailable"}
+                  </span>
+                </div>
+                <div className="weather-summary-meta">
+                  <p>{formatTemperature(day.weather.temperature_celsius)}</p>
+                  <p>
+                    {day.weather.min_temperature_celsius !== null &&
+                    day.weather.max_temperature_celsius !== null
+                      ? `${day.weather.min_temperature_celsius}°C to ${day.weather.max_temperature_celsius}°C`
+                      : "Daily range unavailable"}
+                  </p>
+                  <p>{formatPrecipitationProbability(day.weather.precipitation_probability)}</p>
+                </div>
+                {day.weather.warning_text ? (
+                  <p className="weather-warning-text">{day.weather.warning_text}</p>
+                ) : null}
+              </div>
+            ) : null}
 
             {activeAddDayId === day.id ? (
               <div className="day-form-panel">
@@ -433,6 +498,40 @@ function TripDetails() {
                                   <a href={item.google_maps_uri} target="_blank" rel="noreferrer">
                                     Open in Google Maps
                                   </a>
+                                ) : null}
+                              </div>
+                            ) : null}
+                            {item.weather_context &&
+                            (item.weather_context.weather_sensitive || item.weather_context.warning_text) ? (
+                              <div className="item-weather-box">
+                                <div className="item-weather-header">
+                                  <span
+                                    className={buildWeatherChipClass(
+                                      item.weather_context.suitability_label,
+                                    )}
+                                  >
+                                    {formatSuitabilityLabel(item.weather_context.suitability_label)}
+                                  </span>
+                                  <span className="muted-text">
+                                    {item.weather_context.weather_summary || "Weather context available"}
+                                  </span>
+                                </div>
+                                <div className="item-meta">
+                                  <p>{formatTemperature(item.weather_context.temperature_celsius)}</p>
+                                  {item.weather_context.forecast_time ? (
+                                    <p>
+                                      Checked near{" "}
+                                      {new Date(item.weather_context.forecast_time).toLocaleTimeString([], {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })}
+                                    </p>
+                                  ) : null}
+                                </div>
+                                {item.weather_context.warning_text ? (
+                                  <p className="weather-warning-text">
+                                    {item.weather_context.warning_text}
+                                  </p>
                                 ) : null}
                               </div>
                             ) : null}

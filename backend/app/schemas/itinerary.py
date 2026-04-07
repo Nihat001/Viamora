@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.weather import ItemWeatherContextResponse
+
 
 class ItineraryItemBase(BaseModel):
     title: str = Field(min_length=2, max_length=255)
@@ -63,6 +65,7 @@ class ItineraryItemResponse(BaseModel):
     order_index: int
     estimated_cost: Decimal | None = None
     notes: str | None = None
+    weather_context: ItemWeatherContextResponse | None = None
     created_at: datetime
     updated_at: datetime
 
