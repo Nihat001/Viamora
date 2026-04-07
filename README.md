@@ -62,11 +62,13 @@ Copy-Item .env.example .env
 ```
 
 4. Update `DATABASE_URL` and `SECRET_KEY` in `backend/.env`.
-5. Add your Google Places key:
+5. Add your Google Maps Platform key:
 
 ```env
 GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 ```
+
+Enable both Places API and Routes API for that key if you want Phase 5 and Phase 6 external integrations to work fully.
 
 Use a standard CPython installation for local backend setup. MinGW/MSYS Python builds can fail to install native packages such as `pydantic-core`.
 
@@ -156,6 +158,7 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `GET /trips/{trip_id}`
 - `GET /trips/{trip_id}/days`
 - `GET /trips/{trip_id}/attractions`
+- `PUT /trips/{trip_id}/days/{trip_day_id}/reorder`
 - `POST /trips/{trip_id}/days/{trip_day_id}/items`
 - `GET /trips/{trip_id}/days/{trip_day_id}/items`
 - `PUT /trips/{trip_id}`

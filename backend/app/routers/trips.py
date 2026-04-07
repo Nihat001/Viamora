@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
-from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse
+from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse, ItineraryReorderRequest
 from app.schemas.place import PlaceSearchResult
 from app.schemas.trip import (
     TripCreate,
@@ -20,9 +20,10 @@ from app.services.place_service import search_trip_attractions
 from app.services.trip_service import (
     create_trip,
     delete_trip,
-    get_trip,
+    get_trip_planner,
     list_trip_days,
     list_trips,
+    reorder_trip_day_items,
     update_trip,
 )
 
@@ -35,7 +36,8 @@ def create_trip_endpoint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripResponse:
-    return create_trip(db, current_user, payload)
+    trip = create_trip(db, current_user, payload)
+    return get_trip_planner(db, current_user, trip.id)
 
 
 @router.get("", response_model=list[TripSummaryResponse])
@@ -52,7 +54,7 @@ def get_trip_endpoint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripResponse:
-    return get_trip(db, current_user, trip_id)
+    return get_trip_planner(db, current_user, trip_id)
 
 
 @router.get("/{trip_id}/days", response_model=list[TripDayResponse])
@@ -103,6 +105,17 @@ def list_day_items_endpoint(
     return list_day_items(db, current_user, trip_id, trip_day_id)
 
 
+@router.put("/{trip_id}/days/{trip_day_id}/reorder", response_model=TripDayResponse)
+def reorder_trip_day_items_endpoint(
+    trip_id: UUID,
+    trip_day_id: UUID,
+    payload: ItineraryReorderRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDayResponse:
+    return reorder_trip_day_items(db, current_user, trip_id, trip_day_id, payload)
+
+
 @router.put("/{trip_id}", response_model=TripResponse)
 def update_trip_endpoint(
     trip_id: UUID,
@@ -110,7 +123,8 @@ def update_trip_endpoint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripResponse:
-    return update_trip(db, current_user, trip_id, payload)
+    trip = update_trip(db, current_user, trip_id, payload)
+    return get_trip_planner(db, current_user, trip.id)
 
 
 @router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)

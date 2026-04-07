@@ -65,3 +65,7 @@ class ItineraryItemResponse(BaseModel):
     notes: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class ItineraryReorderRequest(BaseModel):
+    item_ids: list[UUID] = Field(min_length=1)

@@ -335,6 +335,17 @@ select {
   margin-top: 0.5rem;
 }
 
+.planner-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.summary-tile h3 {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 1.75rem;
+}
+
 .day-card {
   display: grid;
   gap: 1rem;
@@ -352,6 +363,13 @@ select {
   align-items: center;
 }
 
+.day-metrics {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+}
+
 .day-card h3,
 .itinerary-item-card h4 {
   margin: 0;
@@ -362,11 +380,23 @@ select {
   gap: 0.9rem;
 }
 
+.planner-sequence-block {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .itinerary-item-card {
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1rem;
   background: rgba(255, 255, 255, 0.72);
+}
+
+.route-context-card {
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  background: rgba(223, 234, 247, 0.35);
 }
 
 .item-meta {
@@ -398,7 +428,8 @@ select {
   .field-grid,
   .details-grid,
   .triplet-grid,
-  .place-search-form {
+  .place-search-form,
+  .planner-summary-grid {
     grid-template-columns: 1fr;
   }
 
