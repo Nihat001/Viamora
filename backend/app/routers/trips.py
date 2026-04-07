@@ -15,12 +15,14 @@ from app.schemas.trip import (
     TripSummaryResponse,
     TripUpdate,
 )
+from app.schemas.weather import TripWeatherResponse
 from app.services.itinerary_service import create_day_item, list_day_items
 from app.services.place_service import search_trip_attractions
 from app.services.trip_service import (
     create_trip,
     delete_trip,
     get_trip_planner,
+    get_trip_weather,
     list_trip_days,
     list_trips,
     reorder_trip_day_items,
@@ -55,6 +57,15 @@ def get_trip_endpoint(
     current_user: User = Depends(get_current_user),
 ) -> TripResponse:
     return get_trip_planner(db, current_user, trip_id)
+
+
+@router.get("/{trip_id}/weather", response_model=TripWeatherResponse)
+def get_trip_weather_endpoint(
+    trip_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripWeatherResponse:
+    return get_trip_weather(db, current_user, trip_id)
 
 
 @router.get("/{trip_id}/days", response_model=list[TripDayResponse])

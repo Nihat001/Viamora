@@ -10,6 +10,11 @@ export async function fetchTrip(tripId) {
   return data;
 }
 
+export async function fetchTripWeather(tripId) {
+  const { data } = await client.get(`/trips/${tripId}/weather`);
+  return data;
+}
+
 export async function reorderTripDayItems(tripId, tripDayId, itemIds) {
   const { data } = await client.put(`/trips/${tripId}/days/${tripDayId}/reorder`, {
     item_ids: itemIds,

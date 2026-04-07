@@ -10,7 +10,9 @@ from app.models.trip import Trip
 from app.models.user import User
 from app.schemas.itinerary import ItineraryItemResponse, ItineraryReorderRequest
 from app.schemas.trip import RouteSegmentResponse, TripCreate, TripDayResponse, TripResponse, TripUpdate
+from app.schemas.weather import DayWeatherSummaryResponse, TripWeatherResponse
 from app.services.google_routes_service import DEFAULT_TRAVEL_MODE, compute_route
+from app.services.weather_service import build_item_weather_context, build_trip_weather_bundle
 
 
 def _validate_trip_dates(start_date, end_date) -> None:
@@ -95,11 +97,16 @@ def _build_route_segment(from_item: ItineraryItem, to_item: ItineraryItem) -> Ro
     )
 
 
-def _build_day_response(day: TripDay) -> TripDayResponse:
+def _build_day_response(
+    day: TripDay,
+    weather_summary: DayWeatherSummaryResponse | None = None,
+    weather_entries: list | None = None,
+) -> TripDayResponse:
     ordered_items = _sort_day_items(list(day.itinerary_items))
     day_cost_total = Decimal("0.00")
     scheduled_duration_seconds = 0
     route_segments: list[RouteSegmentResponse] = []
+    itinerary_items: list[ItineraryItemResponse] = []
 
     for item in ordered_items:
         if item.estimated_cost is not None:
@@ -111,22 +118,44 @@ def _build_day_response(day: TripDay) -> TripDayResponse:
         if segment is not None:
             route_segments.append(segment)
 
+    for item in ordered_items:
+        item_payload = ItineraryItemResponse.model_validate(item).model_dump()
+        item_payload["weather_context"] = build_item_weather_context(
+            day,
+            item,
+            weather_summary,
+            weather_entries or [],
+        )
+        itinerary_items.append(ItineraryItemResponse(**item_payload))
+
     return TripDayResponse(
         id=day.id,
         trip_id=day.trip_id,
         day_number=day.day_number,
         date=day.date,
         estimated_cost=day.estimated_cost,
-        weather_summary=day.weather_summary,
+        weather_summary=(weather_summary.weather_summary if weather_summary else day.weather_summary),
+        weather=weather_summary,
         estimated_total_cost=day_cost_total,
         scheduled_duration_seconds=scheduled_duration_seconds,
         route_segments=route_segments,
-        itinerary_items=[ItineraryItemResponse.model_validate(item) for item in ordered_items],
+        itinerary_items=itinerary_items,
     )
 
 
 def _build_trip_response(trip: Trip) -> TripResponse:
-    day_responses = [_build_day_response(day) for day in trip.trip_days]
+    weather_bundle = build_trip_weather_bundle(trip)
+    weather_by_date = {
+        summary.date: summary for summary in weather_bundle.response.day_summaries
+    }
+    day_responses = [
+        _build_day_response(
+            day,
+            weather_summary=weather_by_date.get(day.date),
+            weather_entries=weather_bundle.entries_by_date.get(day.date, []),
+        )
+        for day in trip.trip_days
+    ]
     estimated_total_cost = sum(
         ((day.estimated_total_cost or Decimal("0.00")) for day in day_responses),
         Decimal("0.00"),
@@ -145,6 +174,7 @@ def _build_trip_response(trip: Trip) -> TripResponse:
         status=trip.status,
         estimated_total_cost=estimated_total_cost,
         total_scheduled_duration_seconds=total_scheduled_duration_seconds,
+        weather_coverage_note=weather_bundle.response.coverage_note,
         created_at=trip.created_at,
         updated_at=trip.updated_at,
         trip_days=day_responses,
@@ -211,6 +241,11 @@ def get_trip_planner(db: Session, user: User, trip_id: UUID) -> TripResponse:
     return _build_trip_response(trip)
 
 
+def get_trip_weather(db: Session, user: User, trip_id: UUID) -> TripWeatherResponse:
+    trip = _get_trip_for_user(db, user, trip_id)
+    return build_trip_weather_bundle(trip).response
+
+
 def update_trip(db: Session, user: User, trip_id: UUID, payload: TripUpdate) -> Trip:
     trip = _get_trip_for_user(db, user, trip_id)
     updates = payload.model_dump(exclude_unset=True)
@@ -269,4 +304,13 @@ def reorder_trip_day_items(
     db.commit()
     db.refresh(trip)
     refreshed_day = next(day for day in trip.trip_days if day.id == trip_day_id)
-    return _build_day_response(refreshed_day)
+    weather_bundle = build_trip_weather_bundle(trip)
+    weather_summary = next(
+        (summary for summary in weather_bundle.response.day_summaries if summary.date == refreshed_day.date),
+        None,
+    )
+    return _build_day_response(
+        refreshed_day,
+        weather_summary=weather_summary,
+        weather_entries=weather_bundle.entries_by_date.get(refreshed_day.date, []),
+    )

@@ -399,6 +399,88 @@ select {
   background: rgba(223, 234, 247, 0.35);
 }
 
+.planner-note {
+  margin: 0;
+}
+
+.weather-summary-card,
+.item-weather-box {
+  border-radius: 16px;
+  padding: 1rem;
+  border: 1px solid var(--border);
+}
+
+.weather-summary-main,
+.weather-summary-meta,
+.item-weather-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.weather-summary-card h4 {
+  margin: 0.35rem 0 0;
+}
+
+.weather-summary-meta {
+  color: var(--text-muted);
+}
+
+.weather-surface-suitable {
+  background: rgba(226, 245, 233, 0.78);
+}
+
+.weather-surface-caution {
+  background: rgba(255, 244, 214, 0.85);
+}
+
+.weather-surface-warning {
+  background: rgba(255, 227, 227, 0.82);
+}
+
+.weather-surface-neutral,
+.item-weather-box {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.weather-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.weather-chip-suitable {
+  background: #d9f1df;
+  color: #1f6a3b;
+}
+
+.weather-chip-caution {
+  background: #ffefbf;
+  color: #8a5a00;
+}
+
+.weather-chip-warning {
+  background: #ffd6d6;
+  color: #9f2c2c;
+}
+
+.weather-chip-neutral {
+  background: #e6eef8;
+  color: var(--accent-dark);
+}
+
+.weather-warning-text {
+  margin: 0;
+  color: #8a5a00;
+  font-weight: 600;
+}
+
 .item-meta {
   color: var(--text-muted);
   flex-wrap: wrap;
@@ -442,6 +524,9 @@ select {
   .day-card-header,
   .item-header,
   .item-meta,
+  .weather-summary-main,
+  .weather-summary-meta,
+  .item-weather-header,
   .place-result-header,
   .selected-place-banner,
   .attached-place-box {

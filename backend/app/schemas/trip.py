@@ -3,6 +3,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from app.schemas.itinerary import ItineraryItemResponse
+from app.schemas.weather import DayWeatherSummaryResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -63,6 +64,7 @@ class TripDayResponse(BaseModel):
     date: date
     estimated_cost: Decimal | None = None
     weather_summary: str | None = None
+    weather: DayWeatherSummaryResponse | None = None
     estimated_total_cost: Decimal | None = None
     scheduled_duration_seconds: int = 0
     route_segments: list["RouteSegmentResponse"] = Field(default_factory=list)
@@ -83,6 +85,7 @@ class TripResponse(BaseModel):
     status: str
     estimated_total_cost: Decimal | None = None
     total_scheduled_duration_seconds: int = 0
+    weather_coverage_note: str | None = None
     created_at: datetime
     updated_at: datetime
     trip_days: list[TripDayResponse] = Field(default_factory=list)
