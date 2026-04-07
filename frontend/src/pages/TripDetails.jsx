@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { createItineraryItem, deleteItineraryItem, updateItineraryItem } from "../api/itineraryApi";
+import {
+  attachPlaceToItineraryItem,
+  clearPlaceFromItineraryItem,
+  createItineraryItem,
+  deleteItineraryItem,
+  updateItineraryItem,
+} from "../api/itineraryApi";
+import { fetchTripAttractions } from "../api/placesApi";
 import { deleteTrip, fetchTrip, updateTrip } from "../api/tripApi";
 import Button from "../components/common/Button";
+import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
 import ItineraryItemForm from "../components/forms/ItineraryItemForm";
 import TripForm from "../components/forms/TripForm";
@@ -28,6 +36,15 @@ function formatTimeRange(item) {
   return "Time not set";
 }
 
+function buildItemPayload(payload) {
+  const {
+    selected_place_external_id,
+    clear_attached_place,
+    ...itemPayload
+  } = payload;
+  return itemPayload;
+}
+
 function TripDetails() {
   const [trip, setTrip] = useState(null);
   const [error, setError] = useState("");
@@ -38,6 +55,7 @@ function TripDetails() {
   const [isEditingTrip, setIsEditingTrip] = useState(false);
   const [activeAddDayId, setActiveAddDayId] = useState(null);
   const [editingItemId, setEditingItemId] = useState(null);
+  const [suggestedPlaceForNewItem, setSuggestedPlaceForNewItem] = useState(null);
   const { tripId } = useParams();
   const navigate = useNavigate();
 
@@ -93,9 +111,13 @@ function TripDetails() {
     setIsItemSubmitting(true);
 
     try {
-      await createItineraryItem(tripId, dayId, payload);
+      const createdItem = await createItineraryItem(tripId, dayId, buildItemPayload(payload));
+      if (payload.selected_place_external_id) {
+        await attachPlaceToItineraryItem(createdItem.id, payload.selected_place_external_id);
+      }
       await loadTrip();
       setActiveAddDayId(null);
+      setSuggestedPlaceForNewItem(null);
       setSuccessMessage("Itinerary item added.");
     } catch (requestError) {
       setError(requestError.response?.data?.detail ?? "Failed to add itinerary item.");
@@ -110,7 +132,12 @@ function TripDetails() {
     setIsItemSubmitting(true);
 
     try {
-      await updateItineraryItem(itemId, payload);
+      await updateItineraryItem(itemId, buildItemPayload(payload));
+      if (payload.selected_place_external_id) {
+        await attachPlaceToItineraryItem(itemId, payload.selected_place_external_id);
+      } else if (payload.clear_attached_place) {
+        await clearPlaceFromItineraryItem(itemId);
+      }
       await loadTrip();
       setEditingItemId(null);
       setSuccessMessage("Itinerary item updated.");
@@ -134,6 +161,13 @@ function TripDetails() {
     } catch (requestError) {
       setError(requestError.response?.data?.detail ?? "Failed to delete itinerary item.");
     }
+  }
+
+  function handleUseAttraction(place) {
+    setSuggestedPlaceForNewItem(place);
+    setEditingItemId(null);
+    setActiveAddDayId((current) => current || trip.trip_days[0]?.id || null);
+    setSuccessMessage("Attraction selected. Add the rest of the itinerary item details below.");
   }
 
   if (isLoading) {
@@ -200,6 +234,18 @@ function TripDetails() {
         </article>
       )}
 
+      <PlaceSearchPanel
+        title={`Attractions near ${trip.destination_city}`}
+        helperText="Browse real attractions and send one directly into the itinerary form."
+        onSearch={({ q, type }) => fetchTripAttractions(tripId, { q, type })}
+        onSelect={handleUseAttraction}
+        selectedPlaceId={suggestedPlaceForNewItem?.external_place_id}
+        selectionButtonLabel="Use in new item"
+        allowEmptyQuery
+        autoSearch
+        emptyMessage="No attractions were found for this destination."
+      />
+
       <section className="stack">
         <div className="section-heading">
           <div>
@@ -231,9 +277,15 @@ function TripDetails() {
               <div className="day-form-panel">
                 <ItineraryItemForm
                   onSubmit={(payload) => handleCreateItem(day.id, payload)}
-                  onCancel={() => setActiveAddDayId(null)}
+                  onCancel={() => {
+                    setActiveAddDayId(null);
+                    setSuggestedPlaceForNewItem(null);
+                  }}
                   isSubmitting={isItemSubmitting}
                   submitLabel="Add item"
+                  forcedSelectedPlace={
+                    activeAddDayId === day.id ? suggestedPlaceForNewItem : null
+                  }
                 />
               </div>
             ) : null}
@@ -269,6 +321,22 @@ function TripDetails() {
                           <p>{formatTimeRange(item)}</p>
                           <p>{formatCurrency(item.estimated_cost)}</p>
                         </div>
+                        {item.external_place_id ? (
+                          <div className="attached-place-box">
+                            <p className="muted-text">
+                              {item.formatted_address || "Address unavailable"}
+                            </p>
+                            <div className="item-meta">
+                              <p>{item.primary_type || item.place_types?.[0] || "Real place"}</p>
+                              <p>{item.place_rating ? `Rating ${item.place_rating}` : "No rating"}</p>
+                            </div>
+                            {item.google_maps_uri ? (
+                              <a href={item.google_maps_uri} target="_blank" rel="noreferrer">
+                                Open in Google Maps
+                              </a>
+                            ) : null}
+                          </div>
+                        ) : null}
                         {item.notes ? <p>{item.notes}</p> : null}
                         <div className="action-row compact-row">
                           <Button

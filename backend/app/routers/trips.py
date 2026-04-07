@@ -1,12 +1,13 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
 from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse
+from app.schemas.place import PlaceSearchResult
 from app.schemas.trip import (
     TripCreate,
     TripDayResponse,
@@ -15,6 +16,7 @@ from app.schemas.trip import (
     TripUpdate,
 )
 from app.services.itinerary_service import create_day_item, list_day_items
+from app.services.place_service import search_trip_attractions
 from app.services.trip_service import (
     create_trip,
     delete_trip,
@@ -60,6 +62,17 @@ def list_trip_days_endpoint(
     current_user: User = Depends(get_current_user),
 ) -> list[TripDayResponse]:
     return list_trip_days(db, current_user, trip_id)
+
+
+@router.get("/{trip_id}/attractions", response_model=list[PlaceSearchResult])
+def search_trip_attractions_endpoint(
+    trip_id: UUID,
+    q: str | None = None,
+    type_: str | None = Query(default=None, alias="type"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[PlaceSearchResult]:
+    return search_trip_attractions(db, current_user, trip_id, q=q, category=type_)
 
 
 @router.post(

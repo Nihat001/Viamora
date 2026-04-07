@@ -1,3 +1,17 @@
-from app.services import auth_service, itinerary_service, preference_service, trip_service
+from app.services import (
+    auth_service,
+    google_places_service,
+    itinerary_service,
+    place_service,
+    preference_service,
+    trip_service,
+)
 
-__all__ = ["auth_service", "preference_service", "trip_service", "itinerary_service"]
+__all__ = [
+    "auth_service",
+    "preference_service",
+    "trip_service",
+    "itinerary_service",
+    "google_places_service",
+    "place_service",
+]

@@ -49,6 +49,14 @@ class ItineraryItemResponse(BaseModel):
     trip_day_id: UUID
     title: str
     place_name: str
+    external_place_id: str | None = None
+    formatted_address: str | None = None
+    latitude: Decimal | None = None
+    longitude: Decimal | None = None
+    place_types: list[str] | None = None
+    primary_type: str | None = None
+    place_rating: Decimal | None = None
+    google_maps_uri: str | None = None
     item_type: str | None = None
     start_time: time | None = None
     end_time: time | None = None

@@ -19,6 +19,7 @@ Implemented in this phase:
 - lightweight `trip_days` and `itinerary_items` tables for future phases
 - user preference retrieval and update
 - day-by-day trip planning with itinerary item CRUD
+- Google Places-powered destination/place search and itinerary place attachment
 
 Not implemented yet:
 
@@ -61,16 +62,21 @@ Copy-Item .env.example .env
 ```
 
 4. Update `DATABASE_URL` and `SECRET_KEY` in `backend/.env`.
+5. Add your Google Places key:
+
+```env
+GOOGLE_MAPS_API_KEY=your-google-maps-api-key
+```
 
 Use a standard CPython installation for local backend setup. MinGW/MSYS Python builds can fail to install native packages such as `pydantic-core`.
 
-5. Run migrations:
+6. Run migrations:
 
 ```powershell
 alembic upgrade head
 ```
 
-6. Start the API server:
+7. Start the API server:
 
 ```powershell
 uvicorn app.main:app --reload
@@ -143,15 +149,20 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `GET /users/me`
 - `GET /preferences/me`
 - `PUT /preferences/me`
+- `GET /places/search`
+- `GET /places/{place_id}`
 - `POST /trips`
 - `GET /trips`
 - `GET /trips/{trip_id}`
 - `GET /trips/{trip_id}/days`
+- `GET /trips/{trip_id}/attractions`
 - `POST /trips/{trip_id}/days/{trip_day_id}/items`
 - `GET /trips/{trip_id}/days/{trip_day_id}/items`
 - `PUT /trips/{trip_id}`
 - `DELETE /trips/{trip_id}`
 - `GET /itinerary-items/{item_id}`
+- `POST /itinerary-items/{item_id}/place`
+- `DELETE /itinerary-items/{item_id}/place`
 - `PUT /itinerary-items/{item_id}`
 - `DELETE /itinerary-items/{item_id}`
 
@@ -164,3 +175,4 @@ The backend container automatically runs `alembic upgrade head` before starting 
 5. Create a trip from the protected create-trip page.
 6. View trips on the dashboard.
 7. Open a trip detail page and manage itinerary items day by day.
+8. Search real attractions and places, then attach a selected place to an itinerary item.
