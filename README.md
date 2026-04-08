@@ -1,6 +1,6 @@
 # Viamora
 
-Phase 8 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
+Phase 9 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
 
 This repository contains:
 
@@ -23,10 +23,10 @@ Implemented in this phase:
 - route and travel-time context between consecutive place-backed itinerary items
 - OpenWeather-powered trip weather summaries and weather-aware itinerary warnings
 - rule-based, explainable trip recommendations that can be used in the planner
+- adaptive replanning preview with conflict detection, ranked alternatives, and explicit apply flow
 
 Not implemented yet:
 
-- adaptive replanning
 - chatbot logic
 - hotel or accommodation APIs
 
@@ -160,6 +160,8 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `GET /trips/{trip_id}`
 - `GET /trips/{trip_id}/weather`
 - `GET /trips/{trip_id}/recommendations`
+- `GET /trips/{trip_id}/replanning-preview`
+- `POST /trips/{trip_id}/replanning-apply`
 - `GET /trips/{trip_id}/days`
 - `GET /trips/{trip_id}/attractions`
 - `PUT /trips/{trip_id}/days/{trip_day_id}/reorder`
@@ -185,3 +187,4 @@ The backend container automatically runs `alembic upgrade head` before starting 
 8. Search real attractions and places, then attach a selected place to an itinerary item.
 9. Review trip-day weather summaries and itinerary weather warnings while refining the plan.
 10. Generate ranked recommendations, review the explanations, and send a recommendation into the itinerary form.
+11. Analyze replanning conflicts, review ranked alternatives, and explicitly apply a suggested improvement.
