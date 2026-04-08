@@ -144,6 +144,8 @@ def _build_day_response(
 
 
 def _build_trip_response(trip: Trip) -> TripResponse:
+    from app.services.accommodation_service import build_selected_accommodation
+
     weather_bundle = build_trip_weather_bundle(trip)
     weather_by_date = {
         summary.date: summary for summary in weather_bundle.response.day_summaries
@@ -175,6 +177,7 @@ def _build_trip_response(trip: Trip) -> TripResponse:
         estimated_total_cost=estimated_total_cost,
         total_scheduled_duration_seconds=total_scheduled_duration_seconds,
         weather_coverage_note=weather_bundle.response.coverage_note,
+        selected_accommodation=build_selected_accommodation(trip),
         created_at=trip.created_at,
         updated_at=trip.updated_at,
         trip_days=day_responses,

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, health, itinerary_items, places, preferences, trips, users
+from app.routers import accommodations, auth, health, itinerary_items, places, preferences, trips, users
 
 
 @asynccontextmanager
@@ -14,7 +14,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Viamora API",
-    description="Phase 3 foundation for the travel planning thesis project.",
+    description="Travel planning thesis backend with itinerary, recommendations, replanning, and accommodation support.",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -32,5 +32,6 @@ app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(users.router, prefix="/users", tags=["users"])
 app.include_router(preferences.router, prefix="/preferences", tags=["preferences"])
 app.include_router(places.router, prefix="/places", tags=["places"])
+app.include_router(accommodations.router, prefix="/accommodations", tags=["accommodations"])
 app.include_router(trips.router, prefix="/trips", tags=["trips"])
 app.include_router(itinerary_items.router, prefix="/itinerary-items", tags=["itinerary-items"])

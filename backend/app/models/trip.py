@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text, func
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -30,6 +30,17 @@ class Trip(Base):
     total_budget: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(50), default="draft", nullable=False)
+    accommodation_external_id: Mapped[str | None] = mapped_column(String(255))
+    accommodation_name: Mapped[str | None] = mapped_column(String(255))
+    accommodation_address: Mapped[str | None] = mapped_column(String(500))
+    accommodation_latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    accommodation_longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    accommodation_rating: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
+    accommodation_price_total: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    accommodation_price_currency: Mapped[str | None] = mapped_column(String(10))
+    accommodation_provider: Mapped[str | None] = mapped_column(String(50))
+    accommodation_amenities: Mapped[list[str] | None] = mapped_column(JSON)
+    accommodation_summary: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
