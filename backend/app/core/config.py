@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     google_maps_api_key: str | None = None
     openweather_api_key: str | None = None
+    amadeus_api_key: str | None = None
+    amadeus_api_secret: str | None = None
+    amadeus_base_url: str = "https://test.api.amadeus.com"
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,6 +1,6 @@
 # Viamora
 
-Phase 9 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
+Phase 10 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
 
 This repository contains:
 
@@ -24,11 +24,12 @@ Implemented in this phase:
 - OpenWeather-powered trip weather summaries and weather-aware itinerary warnings
 - rule-based, explainable trip recommendations that can be used in the planner
 - adaptive replanning preview with conflict detection, ranked alternatives, and explicit apply flow
+- accommodation search, comparison, and trip-level stay selection
 
 Not implemented yet:
 
+- live hotel booking or payment
 - chatbot logic
-- hotel or accommodation APIs
 
 ## Project Structure
 
@@ -68,9 +69,12 @@ Copy-Item .env.example .env
 ```env
 GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 OPENWEATHER_API_KEY=your-openweather-api-key
+AMADEUS_API_KEY=your-amadeus-api-key
+AMADEUS_API_SECRET=your-amadeus-api-secret
+AMADEUS_BASE_URL=https://test.api.amadeus.com
 ```
 
-Enable Places API and Routes API for the Google key if you want Phase 5 and Phase 6 external integrations to work fully. Add an OpenWeather key if you want Phase 7 forecast integration and weather-aware planner labels to work.
+Enable Places API and Routes API for the Google key if you want Phase 5 and Phase 6 external integrations to work fully. Add an OpenWeather key if you want Phase 7 forecast integration and weather-aware planner labels to work. Add Amadeus keys if you want live accommodation search; otherwise the planner falls back to local mock accommodation data for Phase 10 development.
 
 Use a standard CPython installation for local backend setup. MinGW/MSYS Python builds can fail to install native packages such as `pydantic-core`.
 
@@ -155,12 +159,16 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `PUT /preferences/me`
 - `GET /places/search`
 - `GET /places/{place_id}`
+- `GET /accommodations/{accommodation_id}`
 - `POST /trips`
 - `GET /trips`
 - `GET /trips/{trip_id}`
 - `GET /trips/{trip_id}/weather`
 - `GET /trips/{trip_id}/recommendations`
 - `GET /trips/{trip_id}/replanning-preview`
+- `GET /trips/{trip_id}/accommodations`
+- `POST /trips/{trip_id}/accommodation`
+- `DELETE /trips/{trip_id}/accommodation`
 - `POST /trips/{trip_id}/replanning-apply`
 - `GET /trips/{trip_id}/days`
 - `GET /trips/{trip_id}/attractions`
@@ -188,3 +196,4 @@ The backend container automatically runs `alembic upgrade head` before starting 
 9. Review trip-day weather summaries and itinerary weather warnings while refining the plan.
 10. Generate ranked recommendations, review the explanations, and send a recommendation into the itinerary form.
 11. Analyze replanning conflicts, review ranked alternatives, and explicitly apply a suggested improvement.
+12. Search accommodations, compare hotel candidates, and attach one selected stay to the trip.

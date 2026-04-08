@@ -10,6 +10,7 @@ import {
 } from "../api/itineraryApi";
 import { fetchTripAttractions } from "../api/placesApi";
 import { deleteTrip, fetchTrip, reorderTripDayItems, updateTrip } from "../api/tripApi";
+import AccommodationPanel from "../components/common/AccommodationPanel";
 import Button from "../components/common/Button";
 import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
@@ -358,7 +359,20 @@ function TripPlanner() {
           <h3>{formatCurrency(trip.total_budget)}</h3>
           <p className="muted-text">Budget target set for the trip</p>
         </article>
+        <article className="card summary-tile">
+          <span className="eyebrow">Selected Stay</span>
+          <h3>{trip.selected_accommodation?.name || "Not selected"}</h3>
+          <p className="muted-text">
+            {trip.selected_accommodation?.price_label || "Accommodation not attached yet"}
+          </p>
+        </article>
       </section>
+
+      <AccommodationPanel
+        trip={trip}
+        onTripUpdated={setTrip}
+        onMessage={setSuccessMessage}
+      />
 
       <PlaceSearchPanel
         title={`Attractions near ${trip.destination_city}`}

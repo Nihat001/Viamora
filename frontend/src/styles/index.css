@@ -319,7 +319,8 @@ select {
 .recommendation-list,
 .recommendation-notes,
 .replanning-panel,
-.replanning-notes {
+.replanning-notes,
+.accommodation-panel {
   display: grid;
   gap: 1rem;
 }
@@ -329,6 +330,21 @@ select {
   grid-template-columns: 2fr 1fr 1fr auto;
   gap: 0.75rem;
   align-items: end;
+}
+
+.accommodation-filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.accommodation-filter-grid input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.85rem 0.95rem;
+  background: #fff;
 }
 
 .recommendation-actions {
@@ -363,6 +379,21 @@ select {
   background: rgba(255, 255, 255, 0.72);
   display: grid;
   gap: 0.75rem;
+}
+
+.selected-accommodation-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  background: rgba(223, 234, 247, 0.55);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tag-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .recommendation-header,
@@ -406,7 +437,7 @@ select {
 
 .planner-summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
 }
 
@@ -581,6 +612,7 @@ select {
   .triplet-grid,
   .place-search-form,
   .recommendation-filter-grid,
+  .accommodation-filter-grid,
   .replanning-grid,
   .planner-summary-grid {
     grid-template-columns: 1fr;

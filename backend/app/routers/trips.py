@@ -1,3 +1,4 @@
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
@@ -6,6 +7,10 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
+from app.schemas.accommodation import (
+    AccommodationSearchResult,
+    TripAccommodationSelectionRequest,
+)
 from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse, ItineraryReorderRequest
 from app.schemas.place import PlaceSearchResult
 from app.schemas.replanning import (
@@ -23,6 +28,11 @@ from app.schemas.trip import (
 )
 from app.schemas.weather import TripWeatherResponse
 from app.services.itinerary_service import create_day_item, list_day_items
+from app.services.accommodation_service import (
+    attach_trip_accommodation,
+    clear_trip_accommodation,
+    list_trip_accommodations,
+)
 from app.services.place_service import search_trip_attractions
 from app.services.replanning_service import apply_replanning_suggestion, get_replanning_preview
 from app.services.recommendation_service import get_trip_recommendations
@@ -93,6 +103,44 @@ def get_trip_recommendations_endpoint(
         day=day,
         limit=limit,
     )
+
+
+@router.get("/{trip_id}/accommodations", response_model=list[AccommodationSearchResult])
+def list_trip_accommodations_endpoint(
+    trip_id: UUID,
+    budget_max: Decimal | None = Query(default=None, ge=0),
+    min_rating: Decimal | None = Query(default=None, ge=0, le=5),
+    limit: int = Query(default=8, ge=1, le=12),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[AccommodationSearchResult]:
+    return list_trip_accommodations(
+        db,
+        current_user,
+        trip_id,
+        budget_max=budget_max,
+        min_rating=min_rating,
+        limit=limit,
+    )
+
+
+@router.post("/{trip_id}/accommodation", response_model=TripResponse)
+def attach_trip_accommodation_endpoint(
+    trip_id: UUID,
+    payload: TripAccommodationSelectionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripResponse:
+    return attach_trip_accommodation(db, current_user, trip_id, payload.accommodation_id)
+
+
+@router.delete("/{trip_id}/accommodation", response_model=TripResponse)
+def clear_trip_accommodation_endpoint(
+    trip_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripResponse:
+    return clear_trip_accommodation(db, current_user, trip_id)
 
 
 @router.get("/{trip_id}/replanning-preview", response_model=ReplanningPreviewResponse)
