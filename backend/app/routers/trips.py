@@ -8,6 +8,11 @@ from app.core.security import get_current_user
 from app.models.user import User
 from app.schemas.itinerary import ItineraryItemCreate, ItineraryItemResponse, ItineraryReorderRequest
 from app.schemas.place import PlaceSearchResult
+from app.schemas.replanning import (
+    ReplanningApplyRequest,
+    ReplanningApplyResponse,
+    ReplanningPreviewResponse,
+)
 from app.schemas.recommendation import RecommendationListResponse
 from app.schemas.trip import (
     TripCreate,
@@ -19,6 +24,7 @@ from app.schemas.trip import (
 from app.schemas.weather import TripWeatherResponse
 from app.services.itinerary_service import create_day_item, list_day_items
 from app.services.place_service import search_trip_attractions
+from app.services.replanning_service import apply_replanning_suggestion, get_replanning_preview
 from app.services.recommendation_service import get_trip_recommendations
 from app.services.trip_service import (
     create_trip,
@@ -87,6 +93,25 @@ def get_trip_recommendations_endpoint(
         day=day,
         limit=limit,
     )
+
+
+@router.get("/{trip_id}/replanning-preview", response_model=ReplanningPreviewResponse)
+def get_replanning_preview_endpoint(
+    trip_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ReplanningPreviewResponse:
+    return get_replanning_preview(db, current_user, trip_id)
+
+
+@router.post("/{trip_id}/replanning-apply", response_model=ReplanningApplyResponse)
+def apply_replanning_suggestion_endpoint(
+    trip_id: UUID,
+    payload: ReplanningApplyRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ReplanningApplyResponse:
+    return apply_replanning_suggestion(db, current_user, trip_id, payload.suggestion_id)
 
 
 @router.get("/{trip_id}/days", response_model=list[TripDayResponse])

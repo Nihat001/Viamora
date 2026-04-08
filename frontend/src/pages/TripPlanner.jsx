@@ -14,6 +14,7 @@ import Button from "../components/common/Button";
 import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
 import RecommendationPanel from "../components/common/RecommendationPanel";
+import ReplanningPanel from "../components/common/ReplanningPanelV2";
 import ItineraryItemForm from "../components/forms/ItineraryItemForm";
 import TripForm from "../components/forms/TripForm";
 
@@ -375,6 +376,12 @@ function TripPlanner() {
         tripId={tripId}
         tripDays={trip.trip_days}
         onSelectRecommendation={handleUseRecommendation}
+      />
+
+      <ReplanningPanel
+        tripId={tripId}
+        onTripUpdated={setTrip}
+        onMessage={setSuccessMessage}
       />
 
       <section className="stack">

@@ -317,7 +317,9 @@ select {
 
 .recommendation-panel,
 .recommendation-list,
-.recommendation-notes {
+.recommendation-notes,
+.replanning-panel,
+.replanning-notes {
   display: grid;
   gap: 1rem;
 }
@@ -341,6 +343,26 @@ select {
   background: rgba(255, 255, 255, 0.72);
   display: grid;
   gap: 0.85rem;
+}
+
+.replanning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.replanning-column {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.replanning-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+  display: grid;
+  gap: 0.75rem;
 }
 
 .recommendation-header,
@@ -559,6 +581,7 @@ select {
   .triplet-grid,
   .place-search-form,
   .recommendation-filter-grid,
+  .replanning-grid,
   .planner-summary-grid {
     grid-template-columns: 1fr;
   }
