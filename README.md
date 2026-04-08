@@ -1,6 +1,6 @@
 # Viamora
 
-Phase 10 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
+Phase 11 working foundation for the thesis project "Web-based Travel Planning and Recommendation Application".
 
 This repository contains:
 
@@ -25,11 +25,11 @@ Implemented in this phase:
 - rule-based, explainable trip recommendations that can be used in the planner
 - adaptive replanning preview with conflict detection, ranked alternatives, and explicit apply flow
 - accommodation search, comparison, and trip-level stay selection
+- backend-orchestrated planner chatbot with grounded Gemini tool calling and trip-aware chat sessions
 
 Not implemented yet:
 
 - live hotel booking or payment
-- chatbot logic
 
 ## Project Structure
 
@@ -72,9 +72,11 @@ OPENWEATHER_API_KEY=your-openweather-api-key
 AMADEUS_API_KEY=your-amadeus-api-key
 AMADEUS_API_SECRET=your-amadeus-api-secret
 AMADEUS_BASE_URL=https://test.api.amadeus.com
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-2.5-flash-lite
 ```
 
-Enable Places API and Routes API for the Google key if you want Phase 5 and Phase 6 external integrations to work fully. Add an OpenWeather key if you want Phase 7 forecast integration and weather-aware planner labels to work. Add Amadeus keys if you want live accommodation search; otherwise the planner falls back to local mock accommodation data for Phase 10 development.
+Enable Places API and Routes API for the Google key if you want Phase 5 and Phase 6 external integrations to work fully. Add an OpenWeather key if you want Phase 7 forecast integration and weather-aware planner labels to work. Add Amadeus keys if you want live accommodation search; otherwise the planner falls back to local mock accommodation data for Phase 10 development. Add Gemini credentials if you want Phase 11 planner chat orchestration to work.
 
 Use a standard CPython installation for local backend setup. MinGW/MSYS Python builds can fail to install native packages such as `pydantic-core`.
 
@@ -160,6 +162,9 @@ The backend container automatically runs `alembic upgrade head` before starting 
 - `GET /places/search`
 - `GET /places/{place_id}`
 - `GET /accommodations/{accommodation_id}`
+- `POST /chat/sessions`
+- `GET /chat/sessions/{session_id}`
+- `POST /chat/sessions/{session_id}/messages`
 - `POST /trips`
 - `GET /trips`
 - `GET /trips/{trip_id}`
@@ -197,3 +202,4 @@ The backend container automatically runs `alembic upgrade head` before starting 
 10. Generate ranked recommendations, review the explanations, and send a recommendation into the itinerary form.
 11. Analyze replanning conflicts, review ranked alternatives, and explicitly apply a suggested improvement.
 12. Search accommodations, compare hotel candidates, and attach one selected stay to the trip.
+13. Use the planner chatbot to ask grounded trip questions, explain planner outputs, and apply selected planner actions through backend tools.

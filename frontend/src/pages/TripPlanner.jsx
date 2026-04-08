@@ -12,6 +12,7 @@ import { fetchTripAttractions } from "../api/placesApi";
 import { deleteTrip, fetchTrip, reorderTripDayItems, updateTrip } from "../api/tripApi";
 import AccommodationPanel from "../components/common/AccommodationPanel";
 import Button from "../components/common/Button";
+import ChatPanel from "../components/common/ChatPanel";
 import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
 import RecommendationPanel from "../components/common/RecommendationPanel";
@@ -367,6 +368,12 @@ function TripPlanner() {
           </p>
         </article>
       </section>
+
+      <ChatPanel
+        trip={trip}
+        onTripUpdated={setTrip}
+        onMessage={setSuccessMessage}
+      />
 
       <AccommodationPanel
         trip={trip}

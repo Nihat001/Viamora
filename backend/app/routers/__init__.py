@@ -1,3 +1,3 @@
-from app.routers import auth, health, itinerary_items, places, preferences, trips, users
+from app.routers import accommodations, auth, chat, health, itinerary_items, places, preferences, trips, users
 
-__all__ = ["auth", "health", "users", "preferences", "trips", "itinerary_items", "places"]
+__all__ = ["auth", "health", "users", "preferences", "trips", "itinerary_items", "places", "accommodations", "chat"]

@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     amadeus_api_key: str | None = None
     amadeus_api_secret: str | None = None
     amadeus_base_url: str = "https://test.api.amadeus.com"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=".env",

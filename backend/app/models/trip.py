@@ -66,3 +66,4 @@ class Trip(Base):
         cascade="all, delete-orphan",
         order_by="ItineraryItem.order_index",
     )
+    chat_sessions = relationship("ChatSession", back_populates="trip", cascade="all, delete-orphan")
