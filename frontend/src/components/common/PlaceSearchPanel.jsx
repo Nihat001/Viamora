@@ -17,6 +17,8 @@ function PlaceSearchPanel({
   allowEmptyQuery = false,
   autoSearch = false,
   emptyMessage = "No places found.",
+  initialVisibleCount = null,
+  panelClassName = "",
 }) {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
@@ -26,6 +28,7 @@ function PlaceSearchPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [showAllResults, setShowAllResults] = useState(false);
 
   async function runSearch(searchQuery = query, searchType = type) {
     if (!allowEmptyQuery && !searchQuery.trim()) {
@@ -40,6 +43,7 @@ function PlaceSearchPanel({
     try {
       const response = await onSearch({ q: searchQuery.trim(), type: searchType.trim() });
       setResults(response);
+      setShowAllResults(false);
     } catch (requestError) {
       setError(requestError.response?.data?.detail ?? "Failed to search places.");
     } finally {
@@ -77,8 +81,15 @@ function PlaceSearchPanel({
     runSearch();
   }
 
+  const visibleResults =
+    initialVisibleCount && !showAllResults ? results.slice(0, initialVisibleCount) : results;
+  const hiddenResultCount =
+    initialVisibleCount && results.length > initialVisibleCount
+      ? results.length - initialVisibleCount
+      : 0;
+
   return (
-    <section className="card place-search-panel">
+    <section className={`card place-search-panel ${panelClassName}`.trim()}>
       <div className="section-heading">
         <div>
           <h3>{title}</h3>
@@ -111,7 +122,7 @@ function PlaceSearchPanel({
       ) : null}
 
       <div className="place-result-list">
-        {results.map((place) => {
+        {visibleResults.map((place) => {
           const details = detailsById[place.external_place_id];
           const isSelected = selectedPlaceId === place.external_place_id;
 
@@ -176,6 +187,14 @@ function PlaceSearchPanel({
           );
         })}
       </div>
+
+      {hiddenResultCount > 0 ? (
+        <div className="panel-footer-actions">
+          <Button type="button" variant="secondary" onClick={() => setShowAllResults((value) => !value)}>
+            {showAllResults ? "Show fewer" : `Show ${hiddenResultCount} more`}
+          </Button>
+        </div>
+      ) : null}
     </section>
   );
 }

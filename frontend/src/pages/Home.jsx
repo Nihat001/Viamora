@@ -1,38 +1,103 @@
 import { Link } from "react-router-dom";
 
+import { useAuth } from "../context/AuthContext";
+
 function Home() {
+  const { isAuthenticated } = useAuth();
+
+  const primaryActions = isAuthenticated
+    ? [
+        { to: "/dashboard", label: "Open dashboard", variant: "primary" },
+        { to: "/trips/new", label: "Create trip", variant: "secondary" },
+        { to: "/dashboard", label: "View trips", variant: "secondary" },
+      ]
+    : [
+        { to: "/register", label: "Create account", variant: "primary" },
+        { to: "/login", label: "Log in", variant: "secondary" },
+      ];
+
+  const featureGroups = [
+    "Trip planning",
+    "Place search",
+    "Weather-aware planning",
+    "Explainable recommendations",
+    "Adaptive replanning",
+    "Accommodation selection",
+    "AI planner assistant",
+  ];
+
   return (
-    <section className="hero">
-      <div className="hero-copy">
-        <span className="eyebrow">Phase 3 foundation</span>
-        <h1>Build and manage travel plans in one place.</h1>
-        <p>
-          Viamora is the base platform for the thesis project&apos;s web-based travel
-          planning application. This phase focuses on reliable authentication,
-          trip storage, and a clean structure for future recommendation and
-          replanning features.
-        </p>
-        <div className="hero-actions">
-          <Link className="button" to="/register">
-            Create account
-          </Link>
-          <Link className="button button-secondary" to="/login">
-            Log in
-          </Link>
-          <Link className="button button-secondary" to="/dashboard">
-            Open dashboard
-          </Link>
+    <section className="home-shell">
+      <section className="hero hero-polished">
+        <div className="hero-copy hero-copy-polished">
+          <span className="eyebrow">Smart travel planning, kept practical</span>
+          <h1>Plan complete trips with real places, grounded suggestions, and clear control.</h1>
+          <p className="hero-lead">
+            Viamora helps travelers turn scattered ideas into a structured day-by-day itinerary.
+            It brings planning, place discovery, weather context, recommendations, replanning,
+            accommodation selection, and AI assistance into one bright, presentation-ready workspace.
+          </p>
+          <p className="hero-supporting">
+            The goal is simple: reduce planning friction while keeping every decision transparent
+            and in the user&apos;s hands.
+          </p>
+          <div className="hero-actions">
+            {primaryActions.map((action) => (
+              <Link
+                key={action.label}
+                className={`button ${action.variant === "secondary" ? "button-secondary" : ""}`.trim()}
+                to={action.to}
+              >
+                {action.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="hero-micro-grid">
+            <article className="card hero-micro-card">
+              <span className="eyebrow">Problem solved</span>
+              <p>
+                Viamora connects trip ideas, daily schedules, and planning context so users do not
+                need to juggle multiple disconnected tools.
+              </p>
+            </article>
+            <article className="card hero-micro-card">
+              <span className="eyebrow">Value</span>
+              <p>
+                Recommendations and replanning stay explainable, while the planner still supports
+                direct manual control for every trip decision.
+              </p>
+            </article>
+          </div>
         </div>
-      </div>
-      <div className="card hero-panel">
-        <h2>Included in this phase</h2>
-        <ul className="simple-list">
-          <li>JWT-based registration and login</li>
-          <li>Protected React routes and persisted auth state</li>
-          <li>Trip creation, listing, editing, and deletion</li>
-          <li>PostgreSQL-ready backend with Alembic migrations</li>
-        </ul>
-      </div>
+        <div className="card hero-panel hero-feature-panel">
+          <div className="hero-panel-header">
+            <span className="eyebrow">Core capabilities</span>
+            <h2>Everything needed to shape a practical travel plan</h2>
+            <p className="muted-text">
+              A clean planning surface for exploring options, refining a schedule, and keeping the
+              trip grounded in real-world context.
+            </p>
+          </div>
+          <div className="feature-list-grid">
+            {featureGroups.map((feature) => (
+              <div className="feature-list-item" key={feature}>
+                <span className="feature-list-dot" />
+                <span>{feature}</span>
+              </div>
+            ))}
+          </div>
+          <div className="hero-panel-footer">
+            <div>
+              <strong>Presentation-ready</strong>
+              <p className="muted-text">
+                Bright interface, clear planner structure, and explainable assistance designed for
+                thesis demonstration.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
   );
 }
