@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   clearTripAccommodation,
@@ -23,6 +23,7 @@ function AccommodationPanel({ trip, onTripUpdated, onMessage }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSelectingId, setIsSelectingId] = useState(null);
   const [error, setError] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
   const [filters, setFilters] = useState({
     budgetMax: "",
     minRating: "",
@@ -40,16 +41,13 @@ function AccommodationPanel({ trip, onTripUpdated, onMessage }) {
         limit: nextFilters.limit || undefined,
       });
       setResults(response);
+      setHasSearched(true);
     } catch (requestError) {
       setError(requestError.response?.data?.detail ?? "Failed to load accommodations.");
     } finally {
       setIsLoading(false);
     }
   }
-
-  useEffect(() => {
-    loadAccommodations();
-  }, [trip.id]);
 
   async function handleToggleDetails(accommodationId) {
     if (expandedId === accommodationId) {
@@ -114,9 +112,6 @@ function AccommodationPanel({ trip, onTripUpdated, onMessage }) {
           <span className="eyebrow">Accommodation</span>
           <h2>Stay options for {trip.destination_city}</h2>
         </div>
-        <Button type="button" onClick={() => loadAccommodations()} disabled={isLoading}>
-          {isLoading ? "Loading..." : "Refresh stays"}
-        </Button>
       </div>
 
       <p className="muted-text">
@@ -196,84 +191,95 @@ function AccommodationPanel({ trip, onTripUpdated, onMessage }) {
 
       {error ? <p className="feedback error-text">{error}</p> : null}
 
-      <div className="recommendation-list">
-        {results.map((result) => {
-          const details = detailsById[result.external_accommodation_id];
-          const isSelected = selectedAccommodation?.external_accommodation_id === result.external_accommodation_id;
+      {!hasSearched ? (
+        <div className="empty-panel-state">
+          <p className="muted-text">
+            Choose your filters and press <strong>Find stays</strong> when you are ready to compare
+            accommodation options for this trip.
+          </p>
+        </div>
+      ) : results.length === 0 && !isLoading ? (
+        <p className="muted-text">No accommodation options matched the current filters.</p>
+      ) : (
+        <div className="recommendation-list">
+          {results.map((result) => {
+            const details = detailsById[result.external_accommodation_id];
+            const isSelected = selectedAccommodation?.external_accommodation_id === result.external_accommodation_id;
 
-          return (
-            <article className="recommendation-card" key={result.external_accommodation_id}>
-              <div className="recommendation-header">
-                <div>
-                  <h3>{result.name}</h3>
-                  <p className="muted-text">{result.address || "Address unavailable"}</p>
-                </div>
-                <span className="status-chip">{result.comparison_score ?? "Stay"}</span>
-              </div>
-
-              <div className="recommendation-meta">
-                <span>{formatRating(result.rating)}</span>
-                <span>{formatPrice(result)}</span>
-                <span>{result.location_fit_label || "location available"}</span>
-              </div>
-
-              {result.stay_tags?.length ? (
-                <div className="tag-row">
-                  {result.stay_tags.map((tag) => (
-                    <span className="status-chip" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              {result.comparison_summary ? <p>{result.comparison_summary}</p> : null}
-
-              <div className="action-row compact-row">
-                <Button
-                  type="button"
-                  variant={isSelected ? "secondary" : "primary"}
-                  onClick={() => handleSelectAccommodation(result.external_accommodation_id)}
-                  disabled={isSelectingId === result.external_accommodation_id}
-                >
-                  {isSelected
-                    ? "Selected"
-                    : isSelectingId === result.external_accommodation_id
-                      ? "Selecting..."
-                      : "Select stay"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => handleToggleDetails(result.external_accommodation_id)}
-                >
-                  {expandedId === result.external_accommodation_id ? "Hide details" : "View details"}
-                </Button>
-              </div>
-
-              {expandedId === result.external_accommodation_id && details ? (
-                <div className="place-detail-box">
-                  {details.details_summary ? <p>{details.details_summary}</p> : null}
-                  <div className="recommendation-meta">
-                    <span>{details.check_in_date || trip.start_date}</span>
-                    <span>{details.check_out_date || trip.end_date}</span>
-                    <span>{details.stay_nights ? `${details.stay_nights} nights` : "Stay duration set"}</span>
+            return (
+              <article className="recommendation-card" key={result.external_accommodation_id}>
+                <div className="recommendation-header">
+                  <div>
+                    <h3>{result.name}</h3>
+                    <p className="muted-text">{result.address || "Address unavailable"}</p>
                   </div>
-                  {details.amenity_summary?.length ? (
-                    <div className="tag-row">
-                      {details.amenity_summary.map((amenity) => (
-                        <span className="status-chip" key={amenity}>
-                          {amenity}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
+                  <span className="status-chip">{result.comparison_score ?? "Stay"}</span>
                 </div>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
+
+                <div className="recommendation-meta">
+                  <span>{formatRating(result.rating)}</span>
+                  <span>{formatPrice(result)}</span>
+                  <span>{result.location_fit_label || "location available"}</span>
+                </div>
+
+                {result.stay_tags?.length ? (
+                  <div className="tag-row">
+                    {result.stay_tags.map((tag) => (
+                      <span className="status-chip" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+
+                {result.comparison_summary ? <p>{result.comparison_summary}</p> : null}
+
+                <div className="action-row compact-row">
+                  <Button
+                    type="button"
+                    variant={isSelected ? "secondary" : "primary"}
+                    onClick={() => handleSelectAccommodation(result.external_accommodation_id)}
+                    disabled={isSelectingId === result.external_accommodation_id}
+                  >
+                    {isSelected
+                      ? "Selected"
+                      : isSelectingId === result.external_accommodation_id
+                        ? "Selecting..."
+                        : "Select stay"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => handleToggleDetails(result.external_accommodation_id)}
+                  >
+                    {expandedId === result.external_accommodation_id ? "Hide details" : "View details"}
+                  </Button>
+                </div>
+
+                {expandedId === result.external_accommodation_id && details ? (
+                  <div className="place-detail-box">
+                    {details.details_summary ? <p>{details.details_summary}</p> : null}
+                    <div className="recommendation-meta">
+                      <span>{details.check_in_date || trip.start_date}</span>
+                      <span>{details.check_out_date || trip.end_date}</span>
+                      <span>{details.stay_nights ? `${details.stay_nights} nights` : "Stay duration set"}</span>
+                    </div>
+                    {details.amenity_summary?.length ? (
+                      <div className="tag-row">
+                        {details.amenity_summary.map((amenity) => (
+                          <span className="status-chip" key={amenity}>
+                            {amenity}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

@@ -375,23 +375,27 @@ function TripPlanner() {
         onMessage={setSuccessMessage}
       />
 
-      <AccommodationPanel
-        trip={trip}
-        onTripUpdated={setTrip}
-        onMessage={setSuccessMessage}
-      />
+      <section className="planner-support-grid">
+        <PlaceSearchPanel
+          title="Local attractions"
+          helperText={`Quick picks for ${trip.destination_city}. Browse a lighter shortlist and send one directly into the itinerary form.`}
+          onSearch={({ q, type }) => fetchTripAttractions(tripId, { q, type })}
+          onSelect={handleUseAttraction}
+          selectedPlaceId={suggestedPlaceForNewItem?.external_place_id}
+          selectionButtonLabel="Use in new item"
+          allowEmptyQuery
+          autoSearch
+          initialVisibleCount={3}
+          panelClassName="compact-helper-panel"
+          emptyMessage="No attractions were found for this destination."
+        />
 
-      <PlaceSearchPanel
-        title={`Attractions near ${trip.destination_city}`}
-        helperText="Browse real attractions and send one directly into the itinerary form."
-        onSearch={({ q, type }) => fetchTripAttractions(tripId, { q, type })}
-        onSelect={handleUseAttraction}
-        selectedPlaceId={suggestedPlaceForNewItem?.external_place_id}
-        selectionButtonLabel="Use in new item"
-        allowEmptyQuery
-        autoSearch
-        emptyMessage="No attractions were found for this destination."
-      />
+        <AccommodationPanel
+          trip={trip}
+          onTripUpdated={setTrip}
+          onMessage={setSuccessMessage}
+        />
+      </section>
 
       <RecommendationPanel
         tripId={tripId}

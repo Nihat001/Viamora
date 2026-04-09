@@ -1,18 +1,26 @@
 :root {
   color-scheme: light;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color: #1d2433;
   background:
-    radial-gradient(circle at top right, rgba(147, 197, 253, 0.25), transparent 30%),
-    linear-gradient(180deg, #f7f9fc 0%, #eef3f9 100%);
-  --surface: rgba(255, 255, 255, 0.88);
-  --border: #d7e0ec;
+    radial-gradient(circle at top right, rgba(147, 197, 253, 0.28), transparent 28%),
+    radial-gradient(circle at left 10%, rgba(191, 219, 254, 0.32), transparent 20%),
+    linear-gradient(180deg, #f8fbff 0%, #eef4fb 52%, #f7fbff 100%);
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-strong: rgba(255, 255, 255, 0.96);
+  --border: #d7e3f0;
+  --border-strong: #c7d7ea;
   --accent: #0f5fa8;
   --accent-dark: #0b4275;
-  --text-muted: #667185;
+  --accent-soft: #deebf9;
+  --text-muted: #617086;
+  --text-strong: #142033;
   --danger: #b94040;
+  --shadow-soft: 0 18px 40px rgba(15, 44, 76, 0.08);
+  --shadow-card: 0 24px 52px rgba(15, 44, 76, 0.1);
+  --radius-card: 24px;
 }
 
 * {
@@ -23,6 +31,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  color: var(--text-strong);
 }
 
 a {
@@ -46,16 +55,16 @@ select {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1.25rem 2rem;
-  background: rgba(255, 255, 255, 0.8);
+  padding: 1.1rem 2rem;
+  background: rgba(255, 255, 255, 0.82);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
 }
 
 .brand {
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .nav-links {
@@ -70,20 +79,24 @@ select {
 }
 
 .page-shell {
-  width: min(1100px, calc(100% - 2rem));
+  width: min(1180px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 2rem 0 3rem;
+  padding: 2.25rem 0 3.5rem;
 }
 
 .welcome-banner {
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
   color: var(--text-muted);
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(199, 215, 234, 0.7);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .hero {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 1.5rem;
+  gap: 1.75rem;
   align-items: stretch;
 }
 
@@ -91,14 +104,15 @@ select {
 .section-heading h1,
 .form-card h1 {
   margin: 0.25rem 0 0.75rem;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
+  font-size: clamp(2.3rem, 4.2vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
 
 .eyebrow {
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
   color: var(--accent);
   font-weight: 700;
 }
@@ -118,10 +132,10 @@ select {
 .card,
 .form-card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  border: 1px solid rgba(215, 227, 240, 0.9);
+  border-radius: var(--radius-card);
   padding: 1.5rem;
-  box-shadow: 0 20px 45px rgba(15, 44, 76, 0.08);
+  box-shadow: var(--shadow-soft);
 }
 
 .hero-panel {
@@ -139,16 +153,21 @@ select {
   justify-content: center;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.8rem 1.15rem;
+  padding: 0.86rem 1.2rem;
   border-radius: 999px;
   border: none;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
+  font-weight: 600;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .button {
   background: var(--accent);
   color: white;
+  box-shadow: 0 12px 24px rgba(15, 95, 168, 0.2);
 }
 
 .button:hover,
@@ -158,8 +177,9 @@ select {
 
 .button-secondary,
 .ghost-button {
-  background: #dfeaf7;
+  background: var(--accent-soft);
   color: var(--accent-dark);
+  box-shadow: none;
 }
 
 .danger-button {
@@ -169,7 +189,7 @@ select {
 .auth-page,
 .stack {
   display: grid;
-  gap: 1rem;
+  gap: 1.15rem;
 }
 
 .auth-page {
@@ -194,7 +214,7 @@ select {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 0.85rem 0.95rem;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.96);
 }
 
 .field-grid,
@@ -234,10 +254,11 @@ select {
   display: inline-flex;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
-  background: #e6eef8;
+  background: #ebf2fb;
   color: var(--accent-dark);
   text-transform: capitalize;
   font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .centered-card {
@@ -263,7 +284,7 @@ select {
 
 .subtle-form {
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.72);
   border-radius: 18px;
   padding: 1rem;
 }
@@ -283,6 +304,11 @@ select {
 .place-search-panel {
   display: grid;
   gap: 1rem;
+}
+
+.place-search-panel.compact-helper-panel,
+.accommodation-panel {
+  align-self: start;
 }
 
 .place-search-form {
@@ -313,6 +339,11 @@ select {
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1rem;
+}
+
+.panel-footer-actions {
+  display: flex;
+  justify-content: flex-start;
 }
 
 .recommendation-panel,
@@ -386,9 +417,16 @@ select {
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1rem;
-  background: rgba(223, 234, 247, 0.55);
+  background: rgba(223, 234, 247, 0.52);
   display: grid;
   gap: 0.75rem;
+}
+
+.empty-panel-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: 18px;
+  padding: 1rem 1.1rem;
+  background: rgba(255, 255, 255, 0.54);
 }
 
 .tag-row {
@@ -510,6 +548,13 @@ select {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
+}
+
+.planner-support-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
 }
 
 .summary-tile h3 {
@@ -675,6 +720,121 @@ select {
   text-transform: capitalize;
 }
 
+.home-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero-polished {
+  min-height: 70vh;
+  align-items: center;
+}
+
+.hero-copy-polished {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero-lead,
+.hero-supporting {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.hero-lead {
+  font-size: 1.1rem;
+  color: #41536d;
+}
+
+.hero-supporting {
+  color: var(--text-muted);
+}
+
+.hero-copy-polished .hero-actions {
+  margin-top: 0.25rem;
+}
+
+.hero-micro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.hero-micro-card {
+  padding: 1.2rem 1.25rem;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.hero-micro-card p,
+.hero-panel-footer p {
+  margin: 0.45rem 0 0;
+}
+
+.hero-feature-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 255, 0.95) 100%);
+  box-shadow: var(--shadow-card);
+  padding: 1.8rem;
+}
+
+.hero-panel-header {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.hero-panel-header h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.feature-list-grid {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.25rem;
+}
+
+.feature-list-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.82rem 0.95rem;
+  border-radius: 16px;
+  background: rgba(228, 239, 250, 0.55);
+  border: 1px solid rgba(199, 215, 234, 0.75);
+}
+
+.feature-list-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4b9af2 0%, #0f5fa8 100%);
+  box-shadow: 0 0 0 5px rgba(75, 154, 242, 0.12);
+}
+
+.hero-panel-footer {
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(199, 215, 234, 0.75);
+}
+
+.compact-helper-panel .section-heading h3,
+.accommodation-panel .section-heading h2 {
+  margin: 0.25rem 0 0;
+}
+
+.compact-helper-panel .place-result-list,
+.accommodation-panel .recommendation-list {
+  gap: 0.75rem;
+}
+
+.compact-helper-panel .place-result-card,
+.accommodation-panel .recommendation-card {
+  padding: 0.95rem;
+}
+
 @media (max-width: 800px) {
   .hero,
   .section-heading,
@@ -686,7 +846,9 @@ select {
   .accommodation-filter-grid,
   .replanning-grid,
   .chat-suggestion-grid,
-  .planner-summary-grid {
+  .planner-summary-grid,
+  .planner-support-grid,
+  .hero-micro-grid {
     grid-template-columns: 1fr;
   }
 
