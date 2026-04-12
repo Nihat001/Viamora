@@ -1,4 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
+import logoMain from "../../assets/logos/logo-main-transparent.png";
+import logoMobile from "../../assets/logos/logo-mobile-transparent.png";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -9,7 +11,10 @@ function MainLayout({ children }) {
     <div className="app-shell">
       <header className="topbar">
         <Link to="/" className="brand">
-          Viamora
+          <picture>
+            <source media="(max-width: 800px)" srcSet={logoMobile} />
+            <img src={logoMain} alt="Viamora" className="brand-logo" />
+          </picture>
         </Link>
 
         <nav className="nav-links">

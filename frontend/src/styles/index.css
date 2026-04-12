@@ -62,9 +62,22 @@ select {
 }
 
 .brand {
-  font-size: 1.4rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand picture {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 68px;
+  max-width: min(360px, 58vw);
+  object-fit: contain;
 }
 
 .nav-links {
@@ -915,8 +928,23 @@ select {
 
   .topbar {
     padding: 1rem;
-    align-items: flex-start;
+    align-items: center;
     flex-direction: column;
+  }
+
+  .brand {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .brand-logo {
+    height: 60px;
+    max-width: min(280px, 86vw);
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: center;
   }
 
   .day-card-header,
