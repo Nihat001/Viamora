@@ -33,6 +33,27 @@ def create_access_token(subject: str, expires_delta: timedelta | None = None) ->
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
 
+def get_configured_admin_emails() -> set[str]:
+    return {
+        email.strip().lower()
+        for email in settings.admin_emails.split(",")
+        if email.strip()
+    }
+
+
+def is_bootstrap_admin_email(email: str) -> bool:
+    return email.lower() in get_configured_admin_emails()
+
+
+def sync_bootstrap_admin_status(db: Session, user: User) -> User:
+    if is_bootstrap_admin_email(user.email) and not user.is_admin:
+        user.is_admin = True
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    return user
+
+
 def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
@@ -58,4 +79,13 @@ def get_current_user(
     user = db.query(User).filter(User.email == subject).first()
     if user is None:
         raise credentials_exception
-    return user
+    return sync_bootstrap_admin_status(db, user)
+
+
+def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
+    if not current_user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access is required for this resource.",
+        )
+    return current_user

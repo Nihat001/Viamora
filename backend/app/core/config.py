@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     frontend_url: str = "http://localhost:5173"
+    admin_emails: str = ""
     google_maps_api_key: str | None = None
     openweather_api_key: str | None = None
     amadeus_api_key: str | None = None

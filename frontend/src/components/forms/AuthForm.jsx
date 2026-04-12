@@ -32,7 +32,7 @@ function AuthForm({ mode = "login", onSubmit, isSubmitting }) {
       <h1>{mode === "register" ? "Create account" : "Log in"}</h1>
       <p className="muted-text">
         {mode === "register"
-          ? "Create a Phase 3 account to start saving and managing trips."
+          ? "Create a Viamora account to start saving and managing trips."
           : "Access your saved trips and continue planning."}
       </p>
 

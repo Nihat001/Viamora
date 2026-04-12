@@ -88,13 +88,13 @@ function Home() {
             ))}
           </div>
           <div className="hero-panel-footer">
-            <div>
-              <strong>Presentation-ready</strong>
-              <p className="muted-text">
-                Bright interface, clear planner structure, and explainable assistance designed for
-                thesis demonstration.
-              </p>
-            </div>
+            <p className="muted-text">
+              As of late 2025, over 850 million people worldwide use travel apps to plan, book,
+              and find recommendations, with a significant shift toward AI-powered
+              personalization. Over 90% of global travelers rely on some form of digital AI
+              planners to curate trip experiences, marking a significant shift toward
+              personalized, algorithm-driven suggestions.
+            </p>
           </div>
         </div>
       </section>

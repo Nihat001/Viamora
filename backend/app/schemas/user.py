@@ -12,5 +12,6 @@ class UserResponse(BaseModel):
     id: UUID
     email: EmailStr
     full_name: str
+    is_admin: bool
     created_at: datetime
     preference: PreferenceResponse | None = None
