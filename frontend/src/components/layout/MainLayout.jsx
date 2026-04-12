@@ -19,6 +19,7 @@ function MainLayout({ children }) {
               <NavLink to="/dashboard">Dashboard</NavLink>
               <NavLink to="/preferences">Preferences</NavLink>
               <NavLink to="/trips/new">Create Trip</NavLink>
+              {user?.is_admin ? <NavLink to="/admin">Admin</NavLink> : null}
               <button type="button" className="ghost-button" onClick={logout}>
                 Logout
               </button>

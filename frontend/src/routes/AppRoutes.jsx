@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import MainLayout from "../components/layout/MainLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
+import AdminDashboard from "../pages/AdminDashboard";
 import CreateTrip from "../pages/CreateTrip";
 import Dashboard from "../pages/Dashboard";
 import Home from "../pages/Home";
@@ -24,6 +25,10 @@ function AppRoutes() {
             <Route path="/preferences" element={<Preferences />} />
             <Route path="/trips/new" element={<CreateTrip />} />
             <Route path="/trips/:tripId" element={<TripPlanner />} />
+          </Route>
+
+          <Route element={<ProtectedRoute requireAdmin />}>
+            <Route path="/admin" element={<AdminDashboard />} />
           </Route>
         </Routes>
       </MainLayout>

@@ -250,6 +250,66 @@ select {
   margin-top: 0;
 }
 
+.admin-summary-grid,
+.admin-detail-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-summary-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.admin-detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.admin-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.table-shell {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.9rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.data-table th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.checkbox-field input {
+  width: auto;
+}
+
+.admin-chat-detail,
+.admin-chat-log {
+  display: grid;
+  gap: 0.85rem;
+}
+
 .status-chip {
   display: inline-flex;
   padding: 0.35rem 0.7rem;
@@ -840,6 +900,7 @@ select {
   .section-heading,
   .field-grid,
   .details-grid,
+  .admin-detail-grid,
   .triplet-grid,
   .place-search-form,
   .recommendation-filter-grid,
