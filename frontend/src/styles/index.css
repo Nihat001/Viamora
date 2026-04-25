@@ -688,6 +688,74 @@ select {
   background: rgba(223, 234, 247, 0.35);
 }
 
+.day-route-map {
+  border-top: 1px solid rgba(215, 227, 240, 0.8);
+  padding-top: 0.95rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day-route-map-header,
+.day-route-map-panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day-route-map-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.day-route-map-header p,
+.route-map-note {
+  margin: 0.2rem 0 0;
+}
+
+.map-toggle-button {
+  padding: 0.68rem 1rem;
+}
+
+.day-route-map-panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.85rem;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 14px 28px rgba(15, 44, 76, 0.08);
+}
+
+.day-route-map-frame,
+.day-route-map-empty {
+  width: 100%;
+  min-height: 240px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.day-route-map-frame {
+  display: block;
+}
+
+.day-route-map-empty {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  background:
+    linear-gradient(135deg, rgba(222, 235, 249, 0.78), rgba(255, 255, 255, 0.82));
+  border: 1px dashed var(--border-strong);
+}
+
+.day-route-map-empty p {
+  margin: 0;
+  max-width: 44ch;
+}
+
+.route-map-link {
+  justify-self: start;
+  box-shadow: none;
+}
+
 .planner-note {
   margin: 0;
 }
@@ -961,5 +1029,14 @@ select {
   .attached-place-box {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .day-route-map-header {
+    grid-template-columns: 1fr;
+  }
+
+  .day-route-map-frame,
+  .day-route-map-empty {
+    min-height: 220px;
   }
 }
