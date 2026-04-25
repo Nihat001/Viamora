@@ -13,6 +13,7 @@ import { deleteTrip, fetchTrip, reorderTripDayItems, updateTrip } from "../api/t
 import AccommodationPanel from "../components/common/AccommodationPanel";
 import Button from "../components/common/Button";
 import ChatPanel from "../components/common/ChatPanel";
+import DayRouteMap from "../components/common/DayRouteMap";
 import PlaceSearchPanel from "../components/common/PlaceSearchPanel";
 import PageState from "../components/common/PageState";
 import RecommendationPanel from "../components/common/RecommendationPanel";
@@ -643,6 +644,11 @@ function TripPlanner() {
                 })}
               </div>
             )}
+
+            <DayRouteMap
+              items={day.itinerary_items}
+              dayLabel={`Day ${day.day_number}`}
+            />
           </article>
         ))}
       </section>

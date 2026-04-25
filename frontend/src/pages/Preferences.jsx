@@ -64,13 +64,6 @@ function Preferences() {
         </div>
       </div>
 
-      <article className="card">
-        <p className="muted-text">
-          These preferences are stored at user level and will support later recommendation
-          phases. In Phase 4 they help establish a practical planning profile.
-        </p>
-      </article>
-
       <PreferenceForm
         initialValues={preferences}
         onSubmit={handleSubmit}
