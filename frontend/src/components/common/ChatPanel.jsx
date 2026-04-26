@@ -4,10 +4,10 @@ import { createChatSession, sendChatMessage } from "../../api/chatApi";
 import Button from "./Button";
 
 const SUGGESTED_PROMPTS = [
+  "Fill the empty days with your suggestions.",
   "Why is Day 1 the most expensive?",
   "Which activities may be affected by rain?",
   "Why was this recommendation scored highly?",
-  "Apply the best replanning suggestion.",
 ];
 
 function ChatPanel({ trip, onTripUpdated, onMessage }) {

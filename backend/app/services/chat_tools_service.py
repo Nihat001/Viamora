@@ -28,6 +28,13 @@ from app.services.replanning_service import apply_replanning_suggestion, get_rep
 from app.services.trip_service import get_trip, get_trip_planner, get_trip_weather, reorder_trip_day_items
 
 
+DEFAULT_EMPTY_DAY_TIME_SLOTS = (
+    (time(10, 0), time(11, 30)),
+    (time(13, 0), time(14, 30)),
+    (time(16, 0), time(17, 30)),
+)
+
+
 @dataclass(slots=True)
 class ToolResult:
     payload: dict
@@ -180,6 +187,36 @@ def _normalize_text(value: str | None) -> str:
     if not value:
         return ""
     return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+
+
+def _normalize_place_key_text(value: str | None) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
+
+def _place_key_from_values(*, external_place_id: str | None, name: str | None, address: str | None) -> str | None:
+    if external_place_id:
+        return f"id:{external_place_id.strip().lower()}"
+    name_key = _normalize_place_key_text(name)
+    address_key = _normalize_place_key_text(address)
+    if name_key or address_key:
+        return f"text:{name_key}|{address_key}"
+    return None
+
+
+def _place_key_from_item(item: ItineraryItem) -> str | None:
+    return _place_key_from_values(
+        external_place_id=item.external_place_id,
+        name=item.place_name or item.title,
+        address=item.formatted_address,
+    )
+
+
+def _place_key_from_recommendation(recommendation) -> str | None:
+    return _place_key_from_values(
+        external_place_id=recommendation.external_place_id,
+        name=recommendation.name,
+        address=recommendation.formatted_address,
+    )
 
 
 def _tokenize_text(value: str | None) -> set[str]:
@@ -397,6 +434,265 @@ def _trip_summary_payload(trip_response) -> dict:
     }
 
 
+def find_empty_trip_days(trip: Trip) -> list[TripDay]:
+    return [
+        day
+        for day in sorted(trip.trip_days, key=lambda entry: entry.day_number)
+        if len(day.itinerary_items) == 0
+    ]
+
+
+def collect_existing_place_keys(trip: Trip) -> set[str]:
+    keys: set[str] = set()
+    for day in trip.trip_days:
+        for item in day.itinerary_items:
+            key = _place_key_from_item(item)
+            if key:
+                keys.add(key)
+    return keys
+
+
+def build_unique_recommendation_pool(recommendations, existing_place_keys: set[str]) -> list:
+    unique_recommendations = []
+    seen_keys = set(existing_place_keys)
+
+    for recommendation in recommendations:
+        key = _place_key_from_recommendation(recommendation)
+        if not key or key in seen_keys:
+            continue
+        unique_recommendations.append(recommendation)
+        seen_keys.add(key)
+
+    return unique_recommendations
+
+
+def _recommendation_note(recommendation) -> str:
+    explanation = (recommendation.explanation_text or "").strip()
+    if explanation:
+        return f"Added by AI assistant. {explanation}"
+    return "Added by AI assistant because it matches your interests and fits this trip context."
+
+
+def _created_item_payload(item: ItineraryItem, recommendation, reason: str) -> dict:
+    return {
+        "title": item.title,
+        "place_name": item.place_name,
+        "start_time": item.start_time.isoformat() if item.start_time else None,
+        "end_time": item.end_time.isoformat() if item.end_time else None,
+        "reason": reason,
+        "external_place_id": item.external_place_id or recommendation.external_place_id,
+    }
+
+
+def _create_recommended_item_for_day(
+    db: Session,
+    user: User,
+    trip: Trip,
+    day: TripDay,
+    recommendation,
+    slot_index: int,
+) -> dict | None:
+    start_time, end_time = DEFAULT_EMPTY_DAY_TIME_SLOTS[
+        min(slot_index, len(DEFAULT_EMPTY_DAY_TIME_SLOTS) - 1)
+    ]
+    reason = _recommendation_note(recommendation)
+    item_type = recommendation.primary_type or (recommendation.types[0] if recommendation.types else None)
+    created = create_day_item(
+        db,
+        user,
+        trip.id,
+        day.id,
+        ItineraryItemCreate(
+            title=recommendation.name,
+            place_name=recommendation.name,
+            start_time=start_time,
+            end_time=end_time,
+            estimated_cost=recommendation.estimated_cost_hint,
+            item_type=item_type,
+            notes=reason,
+        ),
+    )
+
+    try:
+        attached = attach_place_to_item(db, user, created.id, recommendation.external_place_id)
+    except HTTPException:
+        db.delete(created)
+        db.commit()
+        return None
+
+    return _created_item_payload(attached, recommendation, reason)
+
+
+def create_recommended_items_for_day(
+    db: Session,
+    user: User,
+    trip: Trip,
+    day: TripDay,
+    selected_recommendations: list,
+) -> list[dict]:
+    created_items = []
+    for index, recommendation in enumerate(selected_recommendations):
+        created_payload = _create_recommended_item_for_day(
+            db,
+            user,
+            trip,
+            day,
+            recommendation,
+            index,
+        )
+        if created_payload:
+            created_items.append(created_payload)
+    return created_items
+
+
+def _fill_empty_trip_days(
+    db: Session,
+    user: User,
+    trip: Trip,
+    *,
+    items_per_day: int = 3,
+    only_empty_days: bool = True,
+) -> ToolResult:
+    normalized_items_per_day = min(max(int(items_per_day or 3), 1), 3)
+    target_days = find_empty_trip_days(trip) if only_empty_days else sorted(trip.trip_days, key=lambda entry: entry.day_number)
+    skipped_days = []
+
+    if not target_days:
+        message = "No empty trip days were found, so I left the itinerary unchanged."
+        return ToolResult(
+            payload={
+                "filled_days": [],
+                "skipped_days": [],
+                "message": message,
+            },
+            action_summary=message,
+        )
+
+    existing_place_keys = collect_existing_place_keys(trip)
+    candidates_by_day: dict[int, list] = {}
+    cursors_by_day: dict[int, int] = {}
+
+    for day in target_days:
+        try:
+            recommendation_response = get_trip_recommendations(
+                db,
+                user,
+                trip.id,
+                day=day.day_number,
+                limit=min(max(normalized_items_per_day * 3, 8), 12),
+            )
+        except HTTPException as exc:
+            skipped_days.append(
+                {
+                    "trip_day_id": str(day.id),
+                    "day_number": day.day_number,
+                    "reason": exc.detail if isinstance(exc.detail, str) else "Recommendations were unavailable.",
+                }
+            )
+            continue
+
+        candidates = build_unique_recommendation_pool(
+            recommendation_response.recommendations,
+            existing_place_keys,
+        )
+        if not candidates:
+            skipped_days.append(
+                {
+                    "trip_day_id": str(day.id),
+                    "day_number": day.day_number,
+                    "reason": "No unique place-backed recommendations were available.",
+                }
+            )
+            continue
+        candidates_by_day[day.day_number] = candidates
+        cursors_by_day[day.day_number] = 0
+
+    selections_by_day: dict[int, list] = {day.day_number: [] for day in target_days}
+    selected_place_keys = set(existing_place_keys)
+
+    for _round_index in range(normalized_items_per_day):
+        for day in target_days:
+            candidates = candidates_by_day.get(day.day_number, [])
+            cursor = cursors_by_day.get(day.day_number, 0)
+            selected = None
+
+            while cursor < len(candidates):
+                candidate = candidates[cursor]
+                cursor += 1
+                key = _place_key_from_recommendation(candidate)
+                if key and key not in selected_place_keys:
+                    selected = candidate
+                    selected_place_keys.add(key)
+                    break
+
+            cursors_by_day[day.day_number] = cursor
+            if selected is not None:
+                selections_by_day[day.day_number].append(selected)
+
+    filled_days = []
+    for day in target_days:
+        selected_recommendations = selections_by_day.get(day.day_number, [])
+        if not selected_recommendations:
+            if not any(entry["day_number"] == day.day_number for entry in skipped_days):
+                skipped_days.append(
+                    {
+                        "trip_day_id": str(day.id),
+                        "day_number": day.day_number,
+                        "reason": "Not enough unique recommendations remained after duplicate checks.",
+                    }
+                )
+            continue
+
+        created_items = create_recommended_items_for_day(
+            db,
+            user,
+            trip,
+            day,
+            selected_recommendations,
+        )
+        if created_items:
+            filled_days.append(
+                {
+                    "trip_day_id": str(day.id),
+                    "day_number": day.day_number,
+                    "items_added": created_items,
+                }
+            )
+        else:
+            skipped_days.append(
+                {
+                    "trip_day_id": str(day.id),
+                    "day_number": day.day_number,
+                    "reason": "The selected recommendations could not be attached as real places.",
+                }
+            )
+
+    planner = get_trip_planner(db, user, trip.id)
+    filled_day_parts = [
+        f"Day {entry['day_number']} ({len(entry['items_added'])} place{'s' if len(entry['items_added']) != 1 else ''})"
+        for entry in filled_days
+    ]
+    total_added = sum(len(entry["items_added"]) for entry in filled_days)
+
+    if total_added:
+        message = (
+            f"Done - I filled {', '.join(filled_day_parts)} with {total_added} suggested "
+            f"place{'s' if total_added != 1 else ''}. I avoided duplicates and left already planned days unchanged."
+        )
+    else:
+        message = "I could not find unique place-backed recommendations to add, so I left the itinerary unchanged."
+
+    return ToolResult(
+        payload={
+            "filled_days": filled_days,
+            "skipped_days": skipped_days,
+            "message": message,
+        },
+        updated_trip=planner if total_added else None,
+        action_summary=message,
+    )
+
+
 def get_tool_definitions() -> list[dict]:
     return [
         {
@@ -483,6 +779,19 @@ def get_tool_definitions() -> list[dict]:
                     "selected_place_external_id": {"type": "string"},
                 },
                 "required": ["day_number", "title", "place_name"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "type": "function",
+            "name": "fill_empty_trip_days",
+            "description": "Fill empty trip days with multiple unique, place-backed recommendations. Use this directly when the user clearly asks to fill, complete, plan, or add recommendations to empty days. Do not use this for vague brainstorming questions.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "items_per_day": {"type": "integer", "minimum": 1, "maximum": 3},
+                    "only_empty_days": {"type": "boolean"},
+                },
                 "additionalProperties": False,
             },
         },
@@ -711,6 +1020,15 @@ def execute_chat_tool(
             action_summary=action_summary,
         )
 
+    if name == "fill_empty_trip_days":
+        return _fill_empty_trip_days(
+            db,
+            user,
+            trip,
+            items_per_day=int(arguments.get("items_per_day") or 3),
+            only_empty_days=arguments.get("only_empty_days", True) is not False,
+        )
+
     if name == "update_itinerary_item":
         item = _resolve_item(
             trip,
@@ -862,6 +1180,8 @@ def build_chat_system_prompt(user: User, session: ChatSession, trip_summary: dic
         "Never invent unsupported data or capabilities. "
         "If a request is ambiguous, especially for state-changing actions, ask a concise clarifying question instead of guessing. "
         "Only call state-changing tools when the user clearly asked to make a change or explicitly confirmed it. "
+        "When the user clearly says to fill, complete, plan, or add recommendations to empty days, call fill_empty_trip_days directly and do not ask extra questions. "
+        "For vague questions such as what could I do on empty days, suggest options only and do not modify the itinerary. "
         "If a provider or tool is unavailable, explain that honestly and continue with the available planner context. "
         "When you apply a change, say clearly what changed and mention the day or item affected. "
         "When the user asks to add a real place or place category such as a museum, park, restaurant, or landmark, prefer a place-backed planner item if there is a clear match; otherwise ask a clarification question. "

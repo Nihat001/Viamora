@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import re
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -21,6 +22,19 @@ from app.services.gemini_responses_service import (
     extract_output_text,
 )
 from app.services.trip_service import get_trip_planner
+
+
+FILL_EMPTY_DAYS_ACTION_RE = re.compile(
+    r"\b(fill|complete|plan|add|schedule|populate)\b.*\b(empty day|empty days|itinerary|each empty day|days)\b"
+    r"|\b(add recommendations|add some places|add places)\b.*\b(empty day|empty days|each empty day)\b",
+    re.IGNORECASE,
+)
+VAGUE_EMPTY_DAYS_RE = re.compile(
+    r"\b(what|which)\b.*\b(empty day|empty days)\b"
+    r"|\b(what could i|what should i|could i|should i)\b.*\b(empty day|empty days)\b"
+    r"|\b(ideas?|options?)\b.*\b(empty day|empty days)\b",
+    re.IGNORECASE,
+)
 
 
 def _get_session(db: Session, user: User, session_id: UUID) -> ChatSession:
@@ -89,6 +103,15 @@ def _record_message(db: Session, session: ChatSession, *, sender_type: str, cont
     return message
 
 
+def _is_clear_fill_empty_days_request(content: str) -> bool:
+    normalized = content.strip().lower()
+    if not normalized:
+        return False
+    if VAGUE_EMPTY_DAYS_RE.search(normalized):
+        return False
+    return bool(FILL_EMPTY_DAYS_ACTION_RE.search(normalized))
+
+
 def process_message(
     db: Session,
     user: User,
@@ -97,6 +120,33 @@ def process_message(
 ) -> ChatTurnResponse:
     session = _get_session(db, user, session_id)
     user_message = _record_message(db, session, sender_type="user", content=payload.content)
+
+    if _is_clear_fill_empty_days_request(payload.content):
+        action_summaries: list[str] = []
+        latest_trip = None
+        try:
+            result = execute_chat_tool(
+                db,
+                user,
+                session,
+                name="fill_empty_trip_days",
+                arguments={"items_per_day": 3, "only_empty_days": True},
+            )
+            latest_trip = result.updated_trip
+            if result.action_summary:
+                action_summaries.append(result.action_summary)
+            assistant_text = result.payload.get("message") or result.action_summary or "I handled the empty-day planning request."
+        except HTTPException as exc:
+            assistant_text = exc.detail if isinstance(exc.detail, str) else "I could not fill the empty days."
+
+        assistant_message = _record_message(db, session, sender_type="assistant", content=assistant_text)
+        return ChatTurnResponse(
+            session_id=session.id,
+            user_message=user_message,
+            assistant_message=assistant_message,
+            action_summaries=action_summaries,
+            updated_trip=latest_trip,
+        )
 
     conversation = _session_input_items(db, user, session)
     planner = get_trip_planner(db, user, session.trip_id) if session.trip_id is not None else None
