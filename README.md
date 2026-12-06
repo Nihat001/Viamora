@@ -1,4 +1,8 @@
-# Viamora — Web-Based Travel Planning and Recommendation Application
+# Viamora
+
+![Viamora logo](frontend/src/assets/logos/logo-main-transparent.png)
+
+Plan a trip around your interests, see why places are recommended, and adjust an itinerary when the weather changes. [Explore the trip planner in screenshots](https://nihat001.github.io/#travel-case-study)
 
 Viamora is a full-stack travel planning application with authentication, preferences, trip planning, itinerary management, place search, weather-aware planning, route context, explainable recommendations, adaptive replanning, accommodation selection, AI chatbot support, and an admin dashboard.
 
@@ -41,6 +45,10 @@ Real `.env` files are intentionally not included in Git. For local development, 
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
 ```
+
+Generate two independent values by running `python -c "import secrets; print(secrets.token_hex(32))"` twice. Save one as SECRET_KEY in backend/.env. For Docker, save the other as POSTGRES_PASSWORD in a .env file beside docker-compose.yml and use that password in your local DATABASE_URL. Keep both files private. Existing PostgreSQL volumes retain their original password.
+
+New accounts start as ordinary users. An operator can grant admin access directly in the database after verifying the account owner's identity. Review existing admin accounts when upgrading.
 
 Backend variables:
 
@@ -102,12 +110,6 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Latest test result:
-
-```text
-7 passed in 67.06s (0:01:07)
-```
-
 ## Production Build
 
 Build the frontend with:
@@ -130,7 +132,7 @@ docker compose up -d postgres
 Use this backend connection string in `backend/.env`:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/viamora
+DATABASE_URL=postgresql+psycopg://postgres:REPLACE_WITH_RANDOM_HEX@localhost:5432/viamora
 ```
 
 To run PostgreSQL and the backend together in containers:
